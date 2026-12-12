@@ -1,0 +1,14 @@
+{
+  "note": "A plate is drawn from the verified credential data. A photo of the certificate replaces it.",
+  "slots": {
+    "algoritmine-cmd": "algoritmine-cmd.jpg",
+    "anthropic-mcp-advanced": "anthropic-mcp-advanced.jpg",
+    "anthropic-claude-code": "anthropic-claude-code.jpg",
+    "langchain-essentials": "langchain-essentials.jpg",
+    "mongodb-rag": "mongodb-rag.jpg",
+    "mongodb-ai-agents": "mongodb-ai-agents.jpg",
+    "anthropic-human-agent-teams": "anthropic-human-agent-teams.jpg",
+    "google-genai": "google-genai.jpg",
+    "mita-ohs": "mita-ohs.jpg"
+  }
+}
