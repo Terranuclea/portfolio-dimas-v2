@@ -19,6 +19,7 @@ const NAV = [
  */
 export default function Story({ certs }: { certs: GalleryCert[] }) {
   const [index, setIndex] = React.useState(0);
+  const [wallOn, setWallOn] = React.useState(false);
   const manualUntil = React.useRef(0);
 
   const driven = React.useCallback((next: number) => {
@@ -40,9 +41,10 @@ export default function Story({ certs }: { certs: GalleryCert[] }) {
       heroWord="DIMAS"
       portalWord="GEOPHYSICS"
       projects={[]}
-      gallerySlot={<CertGallery certs={certs} index={index} onPick={picked} />}
+      gallerySlot={<CertGallery certs={certs} index={index} onPick={picked} enter={wallOn} />}
       galleryCount={certs.length}
       onGalleryIndex={driven}
+      onGalleryEnter={setWallOn}
       sectionLabels={["Intro", "Credentials", "Approach", "Geophysics", "Capability"]}
       statement={["Rock tells the story.", "Geophysics reads it.", "Code makes it repeatable."]}
       statementNote="Geophysical engineering student at UPN Veteran Yogyakarta — geoscience R&D, geospatial technology, AI and embedded systems, pointed at energy exploration and geothermal."

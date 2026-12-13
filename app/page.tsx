@@ -1,3 +1,4 @@
+import Preloader from "@/components/Preloader";
 import Story from "@/components/Story";
 import About from "@/components/About";
 import Education from "@/components/Education";
@@ -16,6 +17,7 @@ export default function Page() {
 
   return (
     <main>
+      <Preloader />
       <Story certs={certs} />
       <About />
       <Education />

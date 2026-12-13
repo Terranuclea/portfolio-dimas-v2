@@ -1,14 +1,47 @@
 {
-  "note": "A plate is drawn from the verified credential data. A photo of the certificate replaces it.",
-  "slots": {
-    "algoritmine-cmd": "algoritmine-cmd.jpg",
-    "anthropic-mcp-advanced": "anthropic-mcp-advanced.jpg",
-    "anthropic-claude-code": "anthropic-claude-code.jpg",
-    "langchain-essentials": "langchain-essentials.jpg",
-    "mongodb-rag": "mongodb-rag.jpg",
-    "mongodb-ai-agents": "mongodb-ai-agents.jpg",
-    "anthropic-human-agent-teams": "anthropic-human-agent-teams.jpg",
-    "google-genai": "google-genai.jpg",
-    "mita-ohs": "mita-ohs.jpg"
+  "algoritmine-cmd": {
+    "file": "algoritmine-cmd.webp",
+    "w": 1200,
+    "h": 848
+  },
+  "anthropic-claude-code": {
+    "file": "anthropic-claude-code.webp",
+    "w": 1200,
+    "h": 859
+  },
+  "anthropic-human-agent-teams": {
+    "file": "anthropic-human-agent-teams.webp",
+    "w": 1200,
+    "h": 862
+  },
+  "anthropic-mcp-advanced": {
+    "file": "anthropic-mcp-advanced.webp",
+    "w": 1200,
+    "h": 856
+  },
+  "google-genai": {
+    "file": "google-genai.webp",
+    "w": 800,
+    "h": 719
+  },
+  "langchain-essentials": {
+    "file": "langchain-essentials.webp",
+    "w": 1200,
+    "h": 848
+  },
+  "mita-ohs": {
+    "file": "mita-ohs.webp",
+    "w": 565,
+    "h": 800
+  },
+  "mongodb-ai-agents": {
+    "file": "mongodb-ai-agents.webp",
+    "w": 1200,
+    "h": 903
+  },
+  "mongodb-rag": {
+    "file": "mongodb-rag.webp",
+    "w": 1200,
+    "h": 903
   }
 }

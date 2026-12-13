@@ -62,6 +62,15 @@ export interface PictureRailGalleryProps extends React.ComponentProps<"section">
    * full-screen story wants one print large enough to read across the room.
    */
   scale?: number;
+  /**
+   * Raster scale for a lifted print. `2` keeps a photo sharp while it tilts on a retina screen;
+   * `1` halves the paint area of a wall showing nine large frames at once.
+   */
+  supersample?: number;
+  /** The blurred contact shadow under a frame. Off when a whole wall of them is on screen. */
+  shadow?: boolean;
+  /** Bump this to replay the opening brush, which sweeps right to left as the wall arrives. */
+  nudge?: number;
 }
 
 const DEFAULT_LABELS: PictureRailGalleryLabels = { front: "Front", back: "Back", close: "Close", open: "Lift to view" };
@@ -75,9 +84,9 @@ const RAIL_MAX_UNIT = 150;
 const CAROUSEL_MAX_UNIT = 128;
 const LIFT_SCALE = 0.06;
 /**
- * Chromium rasterizes a layer under a rotated perspective transform at about 1 CSS px, so a lifted print went soft on
- * retina screens. Each frame is laid out at twice its size (CSS zoom) and scaled back inside the same 3D transform:
- * identical geometry, a sharp photo while it tilts.
+ * Default raster scale for a lifted print: Chromium rasterizes a layer under a rotated perspective transform at about
+ * 1 CSS px, so each frame is laid out at twice its size (CSS zoom) and scaled back inside the same 3D transform -
+ * identical geometry, a sharp photo while it tilts. Overridable per wall through `supersample`.
  */
 const SUPERSAMPLE = 2;
 const LIFT_GROW = 1.12;
@@ -264,6 +273,9 @@ export function PictureRailGallery({
   labels = DEFAULT_LABELS,
   forceCarousel = false,
   scale = 1,
+  supersample = SUPERSAMPLE,
+  shadow = true,
+  nudge = 0,
   className,
   ...rest
 }: PictureRailGalleryProps) {
@@ -518,6 +530,19 @@ export function PictureRailGallery({
     b.done = true;
     for (let i = 0; i < count; i++) b.timers.push(window.setTimeout(() => impulse(i, 18 - i * 1.2), 140 + i * 60));
   }, [layout.width, reduced, count, impulse]);
+  // Arrival sweep: the same brush, fired from the far end and travelling left, so the rail reads
+  // as though it slid in from the right when the story hands over to the wall.
+  const arrived = React.useRef(nudge);
+  React.useEffect(() => {
+    if (arrived.current === nudge) return;
+    arrived.current = nudge;
+    if (reduced || !layout.width) return;
+    const b = brushed.current;
+    b.timers.forEach((t) => window.clearTimeout(t));
+    b.timers = [];
+    for (let i = count - 1; i >= 0; i--) b.timers.push(window.setTimeout(() => impulse(i, i % 2 ? -14 : 14), (count - 1 - i) * 55));
+  }, [nudge, reduced, count, impulse, layout.width]);
+
   React.useEffect(() => () => {
     const b = brushed.current;
     b.timers.forEach((t) => window.clearTimeout(t));
@@ -774,9 +799,11 @@ export function PictureRailGallery({
             return (
               <div key={item.id} ref={(node) => { backs.current[i] = node; }} className="absolute left-0 top-0" style={{ width: w, height: 0, transformOrigin: `${w / 2}px ${layout.pivotY + 1}px`, visibility: lifted === i ? "hidden" : undefined }}>
                 <span ref={(node) => { washes.current[i] = node; }} data-wash className="absolute opacity-0 [--wash:color-mix(in_oklab,gold_28%,transparent)] dark:[--wash:color-mix(in_oklab,gold_30%,transparent)]" style={{ left: -w * 0.5, width: w * 2, top: top - h * 0.5, height: h * 1.75, background: "radial-gradient(closest-side, var(--wash), transparent)" }} />
-                <span className="absolute opacity-[0.22] dark:opacity-70" style={{ left: 0, top, width: w, height: h, filter: `blur(${blur.toFixed(1)}px)` }}>
-                  <span ref={(node) => { shadows.current[i] = node; }} className="absolute inset-0 rounded-[2px] bg-black" />
-                </span>
+                {shadow && (
+                  <span className="absolute opacity-[0.22] dark:opacity-70" style={{ left: 0, top, width: w, height: h, filter: `blur(${blur.toFixed(1)}px)` }}>
+                    <span ref={(node) => { shadows.current[i] = node; }} className="absolute inset-0 rounded-[2px] bg-black" />
+                  </span>
+                )}
               </div>
             );
           })}
@@ -823,8 +850,8 @@ export function PictureRailGallery({
                   onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
                   onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
                 >
-                  <span ref={(node) => { tilts.current[i] = node; }} data-tilt className="absolute block" style={{ left: (-(SUPERSAMPLE - 1) * w) / 2, top: (-(SUPERSAMPLE - 1) * h) / 2, width: w * SUPERSAMPLE, height: h * SUPERSAMPLE, transform: `scale(${1 / SUPERSAMPLE})` }}>
-                    <span className="absolute inset-0 block" style={{ zoom: SUPERSAMPLE }}>
+                  <span ref={(node) => { tilts.current[i] = node; }} data-tilt className="absolute block" style={{ left: (-(supersample - 1) * w) / 2, top: (-(supersample - 1) * h) / 2, width: w * supersample, height: h * supersample, transform: `scale(${1 / supersample})` }}>
+                    <span className="absolute inset-0 block" style={{ zoom: supersample }}>
                       <FrameArt
                         item={item}
                         shape={shape}
@@ -1032,8 +1059,10 @@ function FrameBack({ item, shape, unit }: { item: PictureRailItem; shape: Shape;
 function fitUnit(shape: Shape) {
   if (typeof window === "undefined") return 280;
   const wide = window.innerWidth >= 768;
-  const maxW = wide ? Math.min(520, window.innerWidth * 0.46) : window.innerWidth * 0.78;
-  const maxH = wide ? Math.min(500, window.innerHeight * 0.64) : window.innerHeight * 0.4;
+  // Certificate photos are landscape as often as not, so the detail view gets the wide column it
+  // already has instead of a phone-sized cap.
+  const maxW = wide ? Math.min(760, window.innerWidth * 0.52) : window.innerWidth * 0.78;
+  const maxH = wide ? Math.min(620, window.innerHeight * 0.68) : window.innerHeight * 0.4;
   return Math.max(80, Math.min(maxW / shape.w, maxH / shape.h));
 }
 
@@ -1174,7 +1203,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
         {labels.close}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
-      <div className="relative grid w-full max-w-5xl items-center justify-items-center gap-8 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-12">
+      <div className="relative grid w-full max-w-6xl items-center justify-items-center gap-8 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-10">
         <div ref={figureRef} data-figure className="relative" style={{ width: w, height: h }}>
           <div aria-hidden="true" className="absolute inset-x-[10%] -bottom-[7%] h-[16%] rounded-[50%] bg-black opacity-[0.18] blur-xl dark:opacity-60" />
           <div

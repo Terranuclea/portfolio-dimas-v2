@@ -13,11 +13,20 @@ export default function CertGallery({
   certs,
   index,
   onPick,
+  enter = false,
 }: {
   certs: GalleryCert[];
   index: number;
   onPick: (index: number) => void;
+  /** True while the gallery beat is on screen: bumps the rail's arrival brush. */
+  enter?: boolean;
 }) {
+  // A counter rather than a boolean: the brush replays on every arrival, not just the first.
+  const [nudge, setNudge] = React.useState(0);
+  React.useEffect(() => {
+    if (enter) setNudge((n) => n + 1);
+  }, [enter]);
+
   const items = React.useMemo<PictureRailItem[]>(
     () =>
       certs.map((cert) => ({
@@ -48,6 +57,11 @@ export default function CertGallery({
       labels={{ front: "Certificate", back: "Details", close: "Close", open: "Lift to view" }}
       forceCarousel
       scale={3}
+      nudge={nudge}
+      // Nine frames the size of a poster: 1x raster and no per-frame blurred contact shadow. The
+      // lift is a moment of tilt, not a reason to repaint the whole wall twice over.
+      supersample={1}
+      shadow={false}
     />
   );
 }

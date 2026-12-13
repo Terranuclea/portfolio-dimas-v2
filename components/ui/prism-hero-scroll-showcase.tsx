@@ -92,6 +92,8 @@ export type PrismHeroScrollShowcaseProps = {
   galleryCount?: number
   /** Called with the index of the gallery item in view. Fires only when the index changes. */
   onGalleryIndex?: (index: number) => void
+  /** Called when the gallery beat opens (`true`) and closes (`false`), for an arrival animation. */
+  onGalleryEnter?: (on: boolean) => void
   /** Beat labels in the ticks rail, one per beat. */
   sectionLabels?: string[]
 }
@@ -299,10 +301,14 @@ const CSS = `
 .psx-tri{position:absolute;right:8%;top:50%;width:min(46vw,620px);transform:translateY(-50%);opacity:.35;animation:psx-spin 26s linear infinite}
 .psx-tri path{fill:none;stroke:currentColor;stroke-width:1.2;vector-effect:non-scaling-stroke}
 @keyframes psx-spin{from{transform:translateY(-50%) rotateY(0) rotateZ(0)}to{transform:translateY(-50%) rotateY(360deg) rotateZ(12deg)}}
-.psx-copy{position:absolute;left:clamp(20px,16vw,260px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;max-width:min(calc(100% - 40px),760px)}
+.psx-copy{position:absolute;left:clamp(20px,16vw,260px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;max-width:min(calc(100% - 40px),760px);transition:opacity .7s cubic-bezier(.22,.8,.24,1),translate .9s cubic-bezier(.22,.8,.24,1)}
+.psx-header{transition:opacity .8s cubic-bezier(.22,.8,.24,1),color .35s ease}
+.psx[data-arrive="0"] .psx-copy{opacity:0;translate:0 18px}
+.psx[data-arrive="0"] .psx-header{opacity:0}
+@media (prefers-reduced-motion:reduce){.psx-copy{transition:none}}
 .psx-line{display:block;width:fit-content;background:var(--psx-bg);color:var(--psx-fg);font-weight:800;letter-spacing:-.02em;line-height:1.05;font-size:clamp(24px,4.6vw,64px);padding:.12em .28em .16em;clip-path:inset(0 100% 0 0)}
 .psx-note{margin:18px 0 0;font-family:var(--psx-mono);font-size:12px;line-height:1.6;color:color-mix(in srgb,var(--psx-bg) 72%,transparent);max-width:44ch;opacity:0}
-.psx-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(16px,2.6vw,34px) clamp(18px,3vw,44px);z-index:5;color:var(--psx-fg);transition:color .35s ease}
+.psx-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(16px,2.6vw,34px) clamp(18px,3vw,44px);z-index:5;color:var(--psx-fg)}
 .psx-stage[data-tone="invert"] .psx-header,.psx-stage[data-tone="invert"] .psx-ticks{color:var(--psx-bg)}
 .psx-brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.04em;font-size:clamp(13px,1.5vw,20px);min-width:0}
 .psx-brand svg{width:1.05em;height:1.05em;flex:none}
@@ -345,7 +351,7 @@ const CSS = `
 .psx-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:4;font-family:var(--psx-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;pointer-events:none}
 .psx-hint::after{content:"";display:block;width:1px;height:26px;margin:8px auto 0;background:currentColor;animation:psx-drop 1.6s ease-in-out infinite;transform-origin:top}
 @keyframes psx-drop{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-.psx-slot{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-start;justify-content:center;opacity:0;pointer-events:none;overflow:hidden;padding:clamp(52px,10vh,110px) clamp(10px,3vw,40px) clamp(20px,5vh,60px);transition:opacity .18s linear}
+.psx-slot{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-start;justify-content:center;opacity:0;pointer-events:none;overflow:hidden;will-change:transform;padding:clamp(52px,10vh,110px) clamp(10px,3vw,40px) clamp(20px,5vh,60px)}
 .psx-slot>.rlg{width:100%;max-width:1500px;margin:0 auto}
 .psx-slot .rlg-stage-wrap{width:100%}
 @media (max-width:760px){
@@ -488,6 +494,7 @@ export function PrismHeroScrollShowcase({
   gallerySlot,
   galleryCount = 0,
   onGalleryIndex,
+  onGalleryEnter,
   sectionLabels = DEFAULT_SECTION_LABELS,
   className,
 }: PrismHeroScrollShowcaseProps) {
@@ -509,6 +516,19 @@ export function PrismHeroScrollShowcase({
   const dateRef = React.useRef<HTMLSpanElement>(null)
 
   const [active, setActive] = React.useState(0)
+  // The hero copy waits for the curtain: `dsa:ready` fires when the search bar hands the page over,
+  // so the loader and the story move as one instead of the story arriving behind a cover.
+  const [arrived, setArrived] = React.useState(false)
+  React.useEffect(() => {
+    if (arrived) return;
+    const land = () => setArrived(true);
+    window.addEventListener("dsa:ready", land, { once: true });
+    const guard = window.setTimeout(land, 9000);
+    return () => {
+      window.clearTimeout(guard);
+      window.removeEventListener("dsa:ready", land);
+    };
+  }, [arrived])
   const [section, setSection] = React.useState(0)
   const [screen, setScreen] = React.useState(0)
 
@@ -522,6 +542,9 @@ export function PrismHeroScrollShowcase({
   const galleryCb = React.useRef(onGalleryIndex)
   galleryCb.current = onGalleryIndex
   const galleryShown = React.useRef(-1)
+  const galleryEnter = React.useRef(onGalleryEnter)
+  galleryEnter.current = onGalleryEnter
+  const galleryOn = React.useRef(false)
 
   const live = React.useRef({ accent, distortion, grain, spinSpeed, heroWord, portalWord })
   live.current = { accent, distortion, grain, spinSpeed, heroWord, portalWord }
@@ -801,6 +824,8 @@ export function PrismHeroScrollShowcase({
     let last = performance.now()
     let time = 0
     let first = true
+    /** Frame counter for the half-rate backdrop draw while the credentials wall is up. */
+    let flip = 0
 
     readTheme()
     redrawWords()
@@ -816,7 +841,10 @@ export function PrismHeroScrollShowcase({
       const w = stage.clientWidth
       const h = stage.clientHeight
       if (!w || !h) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      // Full-screen post pass: on a four-core / 4GB machine, 1.75x raster is where the frame budget goes.
+      const nav = navigator as Navigator & { deviceMemory?: number }
+      const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4
+      const dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 1.75)
       renderer.setPixelRatio(dpr)
       renderer.setSize(w, h, false)
       const bw = Math.floor(w * dpr)
@@ -1005,10 +1033,17 @@ export function PrismHeroScrollShowcase({
       setOpacity(metaRef.current, hasSlot.current ? 0 : carAlpha)
       setOpacity(moreRef.current, hasSlot.current ? 0 : carAlpha * 0.9)
       if (hasSlot.current && slotRef.current) {
-        // The gallery owns the whole carousel beat: it fades in with the beat and only listens to
-        // the pointer while it is actually on screen.
+        // The gallery owns the whole carousel beat. It does not pop in: the rail slides in from the
+        // right as the beat opens and carries on out to the left as the statement wipes over it, so
+        // the handover reads as one movement. `carAlpha` is already the damped in/out product.
+        const slide = smooth(carAlpha)
         slotRef.current.style.opacity = carAlpha.toFixed(3)
+        slotRef.current.style.transform = `translate3d(${((1 - slide) * 26 - carOut * (1 - slide) * 10).toFixed(3)}%,0,0)`
         slotRef.current.style.pointerEvents = carAlpha > 0.45 ? "auto" : "none"
+        if (galleryOn.current !== carAlpha > 0.2) {
+          galleryOn.current = carAlpha > 0.2
+          galleryEnter.current?.(galleryOn.current)
+        }
         const n = galleryN.current
         if (n > 1) {
           const gi = Math.min(n - 1, Math.round(seg(p, 0.135, 0.5) * (n - 1)))
@@ -1150,21 +1185,28 @@ export function PrismHeroScrollShowcase({
       const sec = p < 0.12 ? 0 : p < 0.5 ? 1 : p < 0.67 ? 2 : p < 0.79 ? 3 : 4
       if (sec !== sectionIdx) { sectionIdx = sec; setSection(sec) }
 
-      // Render
-      prism.visible = false
-      if (prismOn) {
-        const cv = carousel.visible
-        carousel.visible = false
-        renderer.setRenderTarget(rtBack)
+      // Render. A wall of nine framed photos is on top of the canvas for the whole gallery beat, so
+      // the refractive pre-pass is dropped there (nothing refracts it) and the backdrop only draws
+      // every other frame - half the GPU for a beat the visitor is looking past, not at.
+      const wallUp = hasSlot.current && carAlpha > 0.85
+      flip++
+      const drawFrame = !wallUp || flip % 2 === 0
+      if (drawFrame) {
+        prism.visible = false
+        if (prismOn && !wallUp) {
+          const cv = carousel.visible
+          carousel.visible = false
+          renderer.setRenderTarget(rtBack)
+          renderer.render(scene, camera)
+          carousel.visible = cv
+          prismMat.uniforms.tBack.value = rtBack.texture
+          prism.visible = true
+        }
+        renderer.setRenderTarget(rtMain)
         renderer.render(scene, camera)
-        carousel.visible = cv
-        prismMat.uniforms.tBack.value = rtBack.texture
-        prism.visible = true
+        renderer.setRenderTarget(null)
+        renderer.render(postScene, postCam)
       }
-      renderer.setRenderTarget(rtMain)
-      renderer.render(scene, camera)
-      renderer.setRenderTarget(null)
-      renderer.render(postScene, postCam)
       first = false
     }
     raf = requestAnimationFrame(frame)
@@ -1196,7 +1238,7 @@ export function PrismHeroScrollShowcase({
   } as React.CSSProperties
 
   return (
-    <section ref={rootRef} className={className ? `psx ${className}` : "psx"} style={style} aria-label={`${brand} showcase`}>
+    <section ref={rootRef} className={className ? `psx ${className}` : "psx"} style={style} aria-label={`${brand} showcase`} data-arrive={arrived ? "1" : "0"}>
       <style>{CSS}</style>
       <div ref={stageRef} className="psx-stage" data-tone="normal">
         <canvas ref={canvasRef} className="psx-canvas" aria-hidden="true" />
