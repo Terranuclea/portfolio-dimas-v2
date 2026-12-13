@@ -62,6 +62,10 @@ export default function CertGallery({
       // lift is a moment of tilt, not a reason to repaint the whole wall twice over.
       supersample={1}
       shadow={false}
+      // At arm's length the full lift pulls the print off its wires and the lamp sweeps the whole
+      // wall as the active frame changes. A third of it reads as the rail, not as a flash.
+      lift={0.34}
+      lamp={0.4}
     />
   );
 }

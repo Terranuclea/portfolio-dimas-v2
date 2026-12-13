@@ -974,6 +974,19 @@ html.user-cursor #credentials * { cursor: none !important; }
 /* The story is 800vh of track with a sticky stage; the credentials wall lives inside
    that stage (see components/CertGallery.tsx) rather than beside it. */
 .psx { min-height: 100vh; }
+/* The rail is longer than the screen, so a print leaving the stage used to be sliced square by the
+   stage edge. A soft mask turns that cut into the frame fading out, which is what a rail should do. */
+/* The rail is longer than the stage. Fade a print out as it leaves the stage instead of slicing it:
+   the mask must sit on the element that does the clipping ([data-stage] is the one with overflow-x: clip),
+   or the hard clip edge still shows through the fade. */
+.rlg [data-stage] {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+@media (max-width: 760px) {
+  /* One print fills the stage on a phone: the rail has nowhere sideways to travel, so no fading. */
+  .rlg [data-stage] { -webkit-mask-image: none; mask-image: none; }
+}
 .psx-slot .rlg { background: transparent; }
 .psx-slot .rlg [data-stage] { margin-top: 0; }
 .psx-slot .rlg header { padding-top: 0; }

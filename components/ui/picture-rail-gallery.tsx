@@ -71,6 +71,14 @@ export interface PictureRailGalleryProps extends React.ComponentProps<"section">
   shadow?: boolean;
   /** Bump this to replay the opening brush, which sweeps right to left as the wall arrives. */
   nudge?: number;
+  /**
+   * How far the print in front comes off the wall, as a fraction of the default. The lift hinges on
+   * the frame's top edge, so the wires stay attached; a full lift still reads as a frame standing
+   * off a wall at arm's length, which is too much when nine prints share the rail.
+   */
+  lift?: number;
+  /** Peak strength of the picture light and its wash. `1` is the lamp at full, which blows paper out. */
+  lamp?: number;
 }
 
 const DEFAULT_LABELS: PictureRailGalleryLabels = { front: "Front", back: "Back", close: "Close", open: "Lift to view" };
@@ -276,6 +284,8 @@ export function PictureRailGallery({
   supersample = SUPERSAMPLE,
   shadow = true,
   nudge = 0,
+  lift = 1,
+  lamp = 1,
   className,
   ...rest
 }: PictureRailGalleryProps) {
@@ -310,8 +320,8 @@ export function PictureRailGallery({
   const returnFocus = React.useRef(null as number | null);
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
-  const live = React.useRef({ active: null as number | null, layout, shapes, reduced, count, openIndex: null as number | null, carouselIndex: Math.min(1, Math.max(0, count - 1)) });
-  live.current = { ...live.current, active: current, layout, shapes, reduced, count, openIndex };
+  const live = React.useRef({ active: null as number | null, layout, shapes, reduced, count, openIndex: null as number | null, carouselIndex: Math.min(1, Math.max(0, count - 1)), lift: 1, lamp: 1 });
+  live.current = { ...live.current, active: current, layout, shapes, reduced, count, openIndex, lift, lamp };
   // Latest host props for stable callbacks: an inline onActiveChange must not restart the autoplay timer on every parent render.
   const host = React.useRef({ controlled, onActiveChange, onOpenChange });
   host.current = { controlled, onActiveChange, onOpenChange };
@@ -367,6 +377,8 @@ export function PictureRailGallery({
     const theta = s.sw[i] ?? 0;
     const e = clamp(s.e[i] ?? 0, 0, 1.2);
     const lit = clamp(e, 0, 1);
+    const liftK = clamp(live.current.lift ?? 1, 0, 1.5);
+    const lampK = clamp(live.current.lamp ?? 1, 0, 1);
     // Flat against the wall a frame can't turn; it faces the pointer only as far as it has lifted off.
     const ty = (s.ty[i] ?? 0) * lit;
     const left = `translate3d(${(x - w / 2).toFixed(2)}px,0,0)`;
@@ -377,11 +389,11 @@ export function PictureRailGallery({
     const swing = swings.current[i];
     if (swing) swing.style.transform = `rotate(${theta.toFixed(3)}deg)`;
     const tilt = tilts.current[i];
-    if (tilt) tilt.style.transform = `perspective(${PERSPECTIVE}px) translateZ(${(LIFT_Z * e).toFixed(2)}px) rotateX(${(TILT_X * e).toFixed(3)}deg) rotateY(${ty.toFixed(3)}deg) scale(${((1 + LIFT_SCALE * e) / SUPERSAMPLE).toFixed(4)})`;
+    if (tilt) tilt.style.transform = `perspective(${PERSPECTIVE}px) translateZ(${(LIFT_Z * liftK * e).toFixed(2)}px) rotateX(${(TILT_X * liftK * e).toFixed(3)}deg) rotateY(${ty.toFixed(3)}deg) scale(${((1 + LIFT_SCALE * liftK * e) / supersample).toFixed(4)})`;
     const light = lights.current[i];
-    if (light) light.style.opacity = lit.toFixed(3);
+    if (light) light.style.opacity = (lit * lampK).toFixed(3);
     const wash = washes.current[i];
-    if (wash) wash.style.opacity = lit.toFixed(3);
+    if (wash) wash.style.opacity = (lit * lampK).toFixed(3);
     const glare = glares.current[i];
     if (glare) glare.style.transform = `translate3d(${(-ty * 3 - theta * 1.6).toFixed(2)}%,0,0)`;
     const shadow = shadows.current[i];
@@ -817,6 +829,8 @@ export function PictureRailGallery({
           const top = layout.tops[i] ?? 0;
           const lit = current === i;
           const ringY = top + h * 0.07;
+          // Cords must meet the lamp's brackets, not the frame's outer corners: same width the lamp uses.
+          const fixture = clamp(shape.w * U * 0.46, 30, 190);
           return (
             <div key={item.id} ref={(node) => { hangs.current[i] = node; }} data-hang={i} className="pointer-events-none absolute left-0 top-0" style={{ width: w, height: 0, zIndex: lit ? 30 : 10 + i }}>
               <Hook x={w / 2} railTop={layout.railTop} railT={layout.railT} pivotY={layout.pivotY} />
@@ -828,7 +842,7 @@ export function PictureRailGallery({
               )}
               <span ref={(node) => { swings.current[i] = node; }} data-swing className="absolute left-0 top-0" style={{ width: w, height: 0, transformOrigin: `${w / 2}px ${layout.pivotY + 1}px`, visibility: lifted === i ? "hidden" : undefined }}>
                 <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 overflow-visible text-foreground" width={Math.max(1, w)} height={Math.max(1, ringY)}>
-                  {[w * 0.2, w * 0.8].map((rx) => (
+                  {[w / 2 - fixture * 0.24, w / 2 + fixture * 0.24].map((rx) => (
                     <g key={rx}>
                       <line x1={w / 2 + 0.7} y1={layout.pivotY + 1.8} x2={rx + 0.7} y2={ringY + 0.8} stroke="black" strokeOpacity="0.14" strokeWidth="1.4" />
                       <line x1={w / 2} y1={layout.pivotY + 1} x2={rx} y2={ringY} stroke="currentColor" strokeOpacity="0.6" strokeWidth="1" />
@@ -850,7 +864,7 @@ export function PictureRailGallery({
                   onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
                   onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
                 >
-                  <span ref={(node) => { tilts.current[i] = node; }} data-tilt className="absolute block" style={{ left: (-(supersample - 1) * w) / 2, top: (-(supersample - 1) * h) / 2, width: w * supersample, height: h * supersample, transform: `scale(${1 / supersample})` }}>
+                  <span ref={(node) => { tilts.current[i] = node; }} data-tilt className="absolute block" style={{ left: (-(supersample - 1) * w) / 2, top: (-(supersample - 1) * h) / 2, width: w * supersample, height: h * supersample, transform: `scale(${1 / supersample})`, transformOrigin: "50% 0%" }}>
                     <span className="absolute inset-0 block" style={{ zoom: supersample }}>
                       <FrameArt
                         item={item}
@@ -942,7 +956,7 @@ function Fixture({ width, hood, arm }: { width: number; hood: number; arm: numbe
   return (
     <span aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ bottom: "100%", width, height: arm + hood }}>
       {[0.26, 0.74].map((p) => (
-        <span key={p} className="absolute bottom-0" style={{ left: `calc(${p * 100}% - 0.75px)`, width: 1.5, height: arm + hood * 0.5, background: "linear-gradient(to right, color-mix(in oklab, goldenrod 60%, white), color-mix(in oklab, darkgoldenrod 70%, black))" }} />
+        <span key={p} className="absolute bottom-0" style={{ left: `calc(${p * 100}% - 1.1px)`, width: 2.2, height: arm + hood * 0.5, background: "linear-gradient(to right, color-mix(in oklab, goldenrod 55%, white), color-mix(in oklab, darkgoldenrod 78%, black))" }} />
       ))}
       <span className="absolute inset-x-0 top-0 rounded-full" style={{ height: hood, background: BRASS_DIM, boxShadow: "0 1px 2px color-mix(in oklab, black 35%, transparent)" }} />
       <span className="absolute top-0 rounded-full bg-white opacity-30" style={{ left: "8%", right: "8%", height: Math.max(1, hood * 0.22), marginTop: hood * 0.12 }} />
@@ -963,8 +977,10 @@ function FrameArt({ item, shape, unit, lit, lightRef, glareRef, dimRef }: {
   const mat = shape.mat * unit;
   const matB = shape.matB * unit;
   const fixture = clamp(shape.w * unit * 0.46, 30, 190);
-  const hood = clamp(unit * 0.05, 4, 12);
-  const arm = clamp(unit * 0.07, 5, 20);
+  const hood = clamp(unit * 0.032, 4, 8);
+  // The lamp bar used to stand a full arm+hood above the frame on hairline brackets, which read as a
+  // second object floating over it. Keep it snug on the frame top so the rail/lamp/frame read as one hung thing.
+  const arm = clamp(unit * 0.02, 3, 7);
   const above = arm + hood;
   const bevel = clamp(unit * 0.012, 1, 3);
   return (
@@ -991,7 +1007,7 @@ function FrameArt({ item, shape, unit, lit, lightRef, glareRef, dimRef }: {
             <span ref={glareRef} data-glare className="absolute inset-y-0 -left-1/2 block w-[200%]" style={{ background: "linear-gradient(112deg, transparent 37%, color-mix(in oklab, white 10%, transparent) 43.5%, color-mix(in oklab, white 4%, transparent) 50%, transparent 56%)" }} />
           </span>
         </span>
-        <span ref={lightRef} data-light aria-hidden="true" className="pointer-events-none absolute block opacity-0 mix-blend-screen" style={{ left: 0, right: 0, top: -above, bottom: 0, ...(lit === undefined ? null : { opacity: lit }) }}>
+        <span ref={lightRef} data-light aria-hidden="true" className="pointer-events-none absolute block opacity-0" style={{ left: 0, right: 0, top: -above, bottom: 0, ...(lit === undefined ? null : { opacity: lit }) }}>
           <span className="absolute left-1/2 block -translate-x-1/2 rounded-full" style={{ top: 0, width: fixture, height: hood, background: BRASS, opacity: 0.55 }} />
           <span className="absolute left-1/2 block -translate-x-1/2 rounded-full" style={{ top: hood * 0.6, width: fixture * 0.86, height: Math.max(2, hood * 0.45), background: WARM, boxShadow: `0 0 ${(hood * 1.8).toFixed(1)}px ${(hood * 0.6).toFixed(1)}px color-mix(in oklab, gold 55%, transparent)` }} />
           <span className="absolute block" style={{ left: m * 0.4, right: m * 0.4, top: above - 1, height: m * 1.8, background: `radial-gradient(55% 100% at 50% 0%, color-mix(in oklab, ${WARM} 75%, transparent), transparent)` }} />
