@@ -970,29 +970,232 @@ html.user-cursor #credentials * { cursor: none !important; }
 }
 
 
+/* ---------- hero ---------- */
+/* The hero is the lanyard screen: survey grid behind, name and copy left, the badge centre, the
+   stack rack right. Everything below is plain DOM so the grid canvas is the only scripted thing. */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+  border-bottom: 1px solid var(--hair);
+}
+.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.hero__grid {
+  position: relative;
+  z-index: 1;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: clamp(64px, 8vh, 96px) var(--edge) clamp(36px, 5vh, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.8fr) minmax(190px, 0.55fr);
+  gap: clamp(18px, 3vw, 46px);
+  align-items: start;
+}
+.hero__lede { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hero__eyebrow {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.hero__eyebrow span + span::before { content: "·"; margin-right: 18px; }
+.hero__name { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px; }
+.hero__name canvas { width: auto; height: auto; max-width: 100%; max-height: 21vh; }
+.hero__catch {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(20px, 2.1vw, 31px);
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 30ch;
+  min-height: 2.3em;
+}
+.hero__sub {
+  font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--blueprint);
+  max-width: 46ch; letter-spacing: 0.01em; min-height: 2.3em;
+}
+.hero__bio { font-size: 13.5px; line-height: 1.75; color: var(--ink-soft); max-width: 52ch; min-height: 3.7em; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.hero__cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border: 1px solid var(--ink); border-radius: 999px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--paper); background: var(--ink); text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.hero__cta:hover { background: var(--blueprint); border-color: var(--blueprint); }
+.hero__cta--ghost { background: transparent; color: var(--ink); }
+.hero__cta--ghost:hover { background: var(--ink); color: var(--paper); }
+.hero__disciplines {
+  display: flex; flex-wrap: wrap; gap: 6px 10px; list-style: none; margin-top: 10px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint);
+}
+.hero__disciplines li { border: 1px solid var(--hair); border-radius: 999px; padding: 5px 11px; }
+
+.hero__badge { position: relative; min-width: 0; }
+.hero__stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hero__label {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-faint);
+  padding-bottom: 8px; border-bottom: 1px solid var(--hair);
+}
+.hero__scroll {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--ink-faint); text-decoration: none; z-index: 2;
+}
+.hero__scroll::after { content: ""; display: block; width: 1px; height: 26px; margin: 7px auto 0; background: var(--hair); }
+
+/* Badge faces: the card is 3:2 and everything inside is sized in ems so the print scales with it. */
+.badge-front { position: absolute; inset: 0; background: #f7f2e6; overflow: hidden; }
+.badge-front img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.92) contrast(1.02); }
+.badge-front__band {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; background: #14110f; color: #f4c518;
+  font-family: var(--mono); font-size: 7.5px; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.badge-back { position: absolute; inset: 0; background: #f7f2e6; color: var(--ink); padding: 9% 8%; text-align: left; }
+.badge-back__k { font-family: var(--mono); font-size: 6.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blueprint); }
+.badge-back__name { font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 1.05; margin-top: 4px; }
+.badge-back__role { font-family: var(--mono); font-size: 6.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); margin-top: 3px; }
+.badge-back__rows { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; margin-top: 10px; }
+.badge-back__rows dt { font-family: var(--mono); font-size: 6px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+.badge-back__rows dd { font-size: 9px; line-height: 1.25; margin-top: 1px; }
+.badge-back__hint { font-family: var(--mono); font-size: 6px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-top: 12px; }
+
+/* ---------- tech-stack rack ---------- */
+/* Three rows of window, the middle one boxed: the rack reads as a rack, not as a single label. */
+.lw { position: relative; overflow: hidden; height: calc(var(--lw-h, 68px) * 3); }
+.lw__containers { height: 100%; }
+/* The list must keep its natural height: yPercent is a share of the element's own box, so a
+   constrained height would make each step a few pixels instead of one row. One row of negative
+   offset lifts the boxed row into the middle of the window. */
+.lw__list { display: flex; flex-direction: column; margin: calc(-1 * var(--lw-h, 68px)) 0 0; padding: 0; list-style: none; }
+.lw__item { flex: 0 0 auto; height: var(--lw-h, 68px); display: flex; align-items: center; }
+.lw__p {
+  display: flex; align-items: center; gap: 12px; margin: 0;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--ink);
+}
+.lw__p img { width: 22px; height: 22px; object-fit: contain; }
+.lw__fade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, var(--paper) 0, rgba(242, 238, 232, 0) 33%, rgba(242, 238, 232, 0) 67%, var(--paper) 100%);
+}
+.lw__selector { position: absolute; left: 0; top: var(--lw-h, 68px); height: var(--lw-h, 68px); width: 40%; pointer-events: none; }
+.lw__edge { position: absolute; background: var(--blueprint); }
+.lw__edge { left: 0; right: 0; top: 0; height: 1px; }
+.lw__edge.is--2 { top: auto; bottom: 0; }
+.lw__edge.is--3 { left: 0; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
+.lw__edge.is--4 { left: auto; right: 0; }
+.lw__credit { margin-top: 10px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.lw__credit a { color: var(--ink-faint); }
+
+@media (max-width: 1120px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr); }
+  .hero__stack { grid-column: 1 / -1; margin-top: 12px; }
+  .lw { height: var(--lw-h, 68px); }
+}
+@media (max-width: 820px) {
+  .hero__grid { grid-template-columns: 1fr; }
+  .hero__badge { max-width: 340px; margin: 0 auto; }
+  .hero__scroll { display: none; }
+}
+
+/* ---------- story bar ---------- */
+.story-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px var(--edge);
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.story-bar__nav { display: flex; gap: 20px; }
+.story-bar__nav a, .story-bar__cta { color: var(--ink-faint); text-decoration: none; }
+.story-bar__nav a:hover { color: var(--ink); }
+.story-bar__cta { border: 1px solid var(--hair); border-radius: 999px; padding: 7px 15px; color: var(--ink); }
+.story-bar__cta:hover { border-color: var(--ink); }
+
 /* ---------- scroll story ---------- */
-/* The story is 800vh of track with a sticky stage; the credentials wall lives inside
-   that stage (see components/CertGallery.tsx) rather than beside it. */
-.psx { min-height: 100vh; }
-/* The rail is longer than the screen, so a print leaving the stage used to be sliced square by the
-   stage edge. A soft mask turns that cut into the frame fading out, which is what a rail should do. */
-/* The rail is longer than the stage. Fade a print out as it leaves the stage instead of slicing it:
-   the mask must sit on the element that does the clipping ([data-stage] is the one with overflow-x: clip),
-   or the hard clip edge still shows through the fade. */
-.rlg [data-stage] {
+/* 340vh of track with a sticky stage inside: the beats cross-fade over one another instead of the
+   page scrolling past them. */
+.story { position: relative; height: 340vh; background: var(--paper); }
+.story__stage {
+  position: sticky; top: 0; height: 100svh; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.story__panel {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: clamp(72px, 12vh, 130px) var(--edge) clamp(56px, 10vh, 100px);
+  text-align: center;
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.story[data-beat="0"] .story__statement { opacity: 1; transform: none; }
+.story__statement { opacity: 0; }
+.story__line {
+  font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5.4vw, 76px);
+  line-height: 1.04; letter-spacing: -0.02em; color: var(--ink); min-height: 1.1em;
+}
+.story__line:nth-child(2) { color: var(--blueprint); }
+.story__note { font-family: var(--mono); font-size: 11.5px; line-height: 1.8; color: var(--ink-faint); max-width: 62ch; margin-top: 10px; }
+
+.story__wall { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.985); transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+.story[data-beat="1"] .story__wall { opacity: 1; transform: none; pointer-events: auto; }
+
+.story__capability { opacity: 0; }
+.story__cards { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 900px; width: 100%; }
+.story__cards li {
+  position: relative; border: 1px solid var(--hair); background: rgba(242, 238, 232, 0.7);
+  padding: 20px 20px 18px; text-align: left; border-radius: 3px;
+  transition: border-color 0.4s ease, background-color 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story__cards li.is-live { border-color: var(--ink); background: var(--paper-2); transform: translateY(-3px); }
+.story__cards h3 { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin: 6px 0 6px; }
+.story__cards p { font-size: 12.5px; line-height: 1.7; color: var(--ink-soft); }
+.story__num { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--blueprint); }
+.story__outro { position: absolute; inset: auto 0 8vh 0; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; transition: opacity 0.5s ease; }
+.story[data-beat="3"] .story__outro { opacity: 1; }
+.story[data-beat="3"] .story__cards { opacity: 0.25; }
+.story__outro-line { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.6vw, 38px); letter-spacing: -0.015em; }
+.story__outro-cta {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--paper); background: var(--ink); border-radius: 999px; padding: 12px 22px; text-decoration: none;
+}
+.story__outro-cta:hover { background: var(--blueprint); }
+.story[data-beat="2"] .story__capability, .story[data-beat="3"] .story__capability { opacity: 1; }
+
+.story__ticks {
+  position: absolute; left: var(--edge); top: 50%; transform: translateY(-50%);
+  list-style: none; display: flex; flex-direction: column; gap: 12px; z-index: 3;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint);
+}
+.story__ticks li { display: flex; align-items: center; gap: 8px; opacity: 0.45; transition: opacity 0.4s ease; }
+.story__ticks li::before { content: ""; width: 14px; height: 1px; background: currentColor; }
+.story__ticks li.is-live { opacity: 1; color: var(--ink); }
+.story__ticks li.is-live::before { background: var(--blueprint); width: 22px; }
+.story__progress {
+  position: absolute; right: var(--edge); top: 18vh; width: 1px; height: 64vh; background: var(--blueprint);
+  transform-origin: 50% 0; z-index: 3; opacity: 0.55;
+}
+@media (max-width: 900px) {
+  .story { height: 300vh; }
+  .story__cards { grid-template-columns: 1fr; }
+  .story__ticks { display: none; }
+}
+
+/* The rail is longer than the stage, so a print used to be sliced square by the stage edge. The mask
+   must sit on the element that actually clips ([data-stage] carries overflow-x: clip), otherwise the
+   hard clip still shows through the fade. */
+.story__wall .rlg [data-stage] {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
+.story__wall .rlg { background: transparent; }
+.story__wall .rlg [data-stage] { margin-top: 0; }
+.story__wall .rlg header { padding-top: 0; }
 @media (max-width: 760px) {
   /* One print fills the stage on a phone: the rail has nowhere sideways to travel, so no fading. */
-  .rlg [data-stage] { -webkit-mask-image: none; mask-image: none; }
-}
-.psx-slot .rlg { background: transparent; }
-.psx-slot .rlg [data-stage] { margin-top: 0; }
-.psx-slot .rlg header { padding-top: 0; }
-
-@media (max-width: 760px) {
-  /* One print at a time on a phone: the rail has nowhere to travel sideways to. */
-  .psx-slot .rlg { --rlg: 1; }
-  .psx-slot { padding-left: 4px; padding-right: 4px; }
+  .story__wall .rlg [data-stage] { -webkit-mask-image: none; mask-image: none; }
+  .story__wall .rlg { --rlg: 1; }
 }

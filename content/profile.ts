@@ -12,7 +12,7 @@ export const profile = {
   location: "Central Java, Indonesia",
   linkedin: "https://www.linkedin.com/in/dimas-syailendra-azis/",
   github: "https://github.com/Terranuclea",
-  portrait: "/portfolio-dimas-v2/img/portrait.png",
+  portrait: "/portfolio-dimas-v2/img/portrait.jpg",
 } as const;
 
 export const education = [

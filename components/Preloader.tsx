@@ -15,16 +15,15 @@ const LAST_VISIBLE_FRAME = 188;
 const FRAME = "20 20 640 80";
 
 /**
- * The search bar, still the first thing on the page — the drawing searches the record, then the
- * page opens out of it: a circle grows from the bar and the story is inside the circle. The event
- * `dsa:ready` tells the story (and the hero copy) that the curtain is going, so the two movements
- * land as one.
+ * The search bar, still the first thing on the page, and now nothing else: one bar, no corner meta,
+ * no guide lines. The drawing searches the record, then the page opens out of it — a circle grows
+ * from the bar and the story is inside the circle. The event `dsa:ready` tells the hero that the
+ * curtain is going, so the two movements land as one.
  */
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const lottieRef = useRef<HTMLDivElement>(null);
-  const counterRef = useRef<HTMLSpanElement>(null);
   const doneRef = useRef(false);
   const exitingRef = useRef(false);
 
@@ -82,15 +81,11 @@ export default function Preloader() {
           0
         )
         .to(".intro-ring", { opacity: 1, duration: 0.2 }, 0)
-        .to(".preload-meta", { opacity: 0, duration: 0.32, ease: "power2.out" }, 0)
-        .to(".preload-guides", { opacity: 0, duration: 0.45, ease: "power2.out" }, 0)
         .to(stage, { scale: 2.4, duration: 0.8, ease: "power2.in" }, 0)
         .to(stage, { opacity: 0, duration: 0.42, ease: "power2.in" }, 0.24);
     };
 
     const ctx = gsap.context(() => {
-      gsap.from(".preload-meta .row", { y: 8, opacity: 0, duration: 0.55, stagger: 0.07, ease: "power2.out" });
-      gsap.from(".preload-guides .guide-line", { scaleX: 0, scaleY: 0, duration: 0.8, stagger: 0.05, ease: "power2.out" });
       gsap.from(stage, { scale: 0.92, opacity: 0, duration: 0.55, ease: "power2.out" });
     }, root);
 
@@ -126,10 +121,6 @@ export default function Preloader() {
       anim.addEventListener("enterFrame", () => {
         if (!anim) return;
         fitFrame();
-        if (counterRef.current) {
-          const pct = Math.min(100, Math.round((anim.currentFrame / (anim.totalFrames - 1)) * 100));
-          counterRef.current.textContent = String(pct).padStart(3, "0");
-        }
         if (!held && anim.currentFrame >= LAST_VISIBLE_FRAME) {
           held = true;
           anim.goToAndStop(LAST_VISIBLE_FRAME, true);
@@ -164,29 +155,6 @@ export default function Preloader() {
   return (
     <div id="preloader" ref={rootRef} aria-hidden="true">
       <div className="intro-curtain">
-        <div className="preload-guides" aria-hidden="true">
-          <span className="guide-line g-h" style={{ top: "25%" }} />
-          <span className="guide-line g-h" style={{ top: "75%" }} />
-          <span className="guide-line g-v" style={{ left: "25%" }} />
-          <span className="guide-line g-v" style={{ left: "75%" }} />
-          <span className="node" style={{ top: "25%", left: "25%" }} />
-          <span className="node" style={{ top: "25%", left: "75%" }} />
-          <span className="node" style={{ top: "75%", left: "25%" }} />
-          <span className="node" style={{ top: "75%", left: "75%" }} />
-        </div>
-
-        <div className="preload-meta mono-sm">
-          <div className="row">
-            <span>Portfolio / 2026</span>
-            <span>Personnel file</span>
-          </div>
-          <div className="row">
-            <span>
-              Searching record <span ref={counterRef}>000</span>
-            </span>
-            <span>Central Java · ID</span>
-          </div>
-        </div>
       </div>
 
       <span className="intro-ring" aria-hidden="true" />

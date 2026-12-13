@@ -51,6 +51,8 @@ export interface PictureRailGalleryProps extends React.ComponentProps<"section">
   active?: number | null;
   onActiveChange?: (index: number | null) => void;
   onOpenChange?: (index: number | null) => void;
+  /** False hands the rail back to the page: the detail view closes and cannot be opened again. */
+  openable?: boolean;
   labels?: PictureRailGalleryLabels;
   /**
    * Pin one print on the rail at a time and let the row travel sideways between prints, even when
@@ -278,6 +280,7 @@ export function PictureRailGallery({
   active: activeProp,
   onActiveChange,
   onOpenChange,
+  openable = true,
   labels = DEFAULT_LABELS,
   forceCarousel = false,
   scale = 1,
@@ -320,8 +323,8 @@ export function PictureRailGallery({
   const returnFocus = React.useRef(null as number | null);
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
-  const live = React.useRef({ active: null as number | null, layout, shapes, reduced, count, openIndex: null as number | null, carouselIndex: Math.min(1, Math.max(0, count - 1)), lift: 1, lamp: 1 });
-  live.current = { ...live.current, active: current, layout, shapes, reduced, count, openIndex, lift, lamp };
+  const live = React.useRef({ active: null as number | null, layout, shapes, reduced, count, openIndex: null as number | null, carouselIndex: Math.min(1, Math.max(0, count - 1)), lift: 1, lamp: 1, openable });
+  live.current = { ...live.current, active: current, layout, shapes, reduced, count, openIndex, lift, lamp, openable };
   // Latest host props for stable callbacks: an inline onActiveChange must not restart the autoplay timer on every parent render.
   const host = React.useRef({ controlled, onActiveChange, onOpenChange });
   host.current = { controlled, onActiveChange, onOpenChange };
@@ -596,11 +599,21 @@ export function PictureRailGallery({
   }, [playing, reduced, openIndex, count, interval, layout.width, choose, current]);
 
   const open = React.useCallback((index: number) => {
+    if (!live.current.openable) return;
     stop();
     choose(index);
     setOpenIndex(index);
     host.current.onOpenChange?.(index);
   }, [choose, stop]);
+
+  // The detail view is a fixed, full-screen dialog. If the section that owns the rail stops being
+  // interactive, the dialog has to close with it or its certificate stays hanging over the rest of
+  // the page and swallows clicks meant for the hero.
+  React.useEffect(() => {
+    if (openable || openIndex === null) return;
+    setOpenIndex(null);
+    host.current.onOpenChange?.(null);
+  }, [openable, openIndex]);
 
   const sourceRect = React.useCallback(() => (openIndex === null ? null : tilts.current[openIndex]?.getBoundingClientRect() ?? null), [openIndex]);
   const onLift = React.useCallback((lift: boolean) => setLifted(lift ? openIndex : null), [openIndex]);

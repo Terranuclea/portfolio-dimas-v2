@@ -56,6 +56,8 @@ export default function CertGallery({
       }}
       labels={{ front: "Certificate", back: "Details", close: "Close", open: "Lift to view" }}
       forceCarousel
+      // The rail is only handed to the visitor during its own beat of the story.
+      openable={enter}
       scale={3}
       nudge={nudge}
       // Nine frames the size of a poster: 1x raster and no per-frame blurred contact shadow. The
