@@ -86,3 +86,11 @@ cd /tmp/site && python3 -m http.server 3003
 
 `basePath` is `/portfolio-dimas-v2`, so every asset URL carries that prefix. Pushing to
 `main` deploys through `.github/workflows/deploy.yml`.
+
+## Credits
+
+- `components/ui/lanyard-badge.tsx` — the hanging-badge rope/cloth simulation (MIT), adapted: plain
+  yellow-and-black tape, capped DPR, and a loop that parks itself when the badge is calm.
+- `components/ui/looping-logos.tsx` — the looping-words pattern by [Osmo](https://www.osmo.supply/),
+  carrying tech-stack logos instead of words.
+- Tech-stack marks are [Simple Icons](https://simpleicons.org/) (CC0), vendored under `public/logos`.

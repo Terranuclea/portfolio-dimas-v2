@@ -21,7 +21,7 @@ const STACK: LogoLoopItem[] = [
   { label: "pandas", src: `${BASE}/logos/pandas.svg` },
   { label: "SciPy", src: `${BASE}/logos/scipy.svg` },
   { label: "scikit-learn", src: `${BASE}/logos/scikitlearn.svg` },
-  { label: "MATLAB", src: `${BASE}/logos/matlab.svg` },
+  { label: "MATLAB (MathWorks)", src: `${BASE}/logos/mathworks.svg` },
   { label: "Jupyter", src: `${BASE}/logos/jupyter.svg` },
   { label: "QGIS", src: `${BASE}/logos/qgis.svg` },
   { label: "Leaflet / OSM", src: `${BASE}/logos/leaflet.svg` },

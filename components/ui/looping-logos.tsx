@@ -127,12 +127,6 @@ export const LoopingLogos: React.FC<LoopingLogosProps> = ({ items, rowHeight = 6
         <div className="lw__edge is--3" />
         <div className="lw__edge is--4" />
       </div>
-      <p className="lw__credit">
-        Loop pattern by{" "}
-        <a target="_blank" rel="noreferrer" href="https://www.osmo.supply/">
-          Osmo
-        </a>
-      </p>
     </div>
   );
 };
