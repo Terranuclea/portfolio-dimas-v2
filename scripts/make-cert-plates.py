@@ -135,14 +135,15 @@ def plate(cert: dict, index: int, total: int) -> Image.Image:
 
     d.line([pad, H - pad - 96, W - pad, H - pad - 96], fill=HAIR, width=1)
     d.text((pad, H - pad - 74), "DIMAS SYAILENDRA AZIS", font=f_mono, fill=INK)
-    d.text((pad, H - pad - 36), "GEOPHYSICAL ENGINEERING · UPN VETERAN YOGYAKARTA", font=f_mono_s, fill=INK_FAINT)
-    note = "PLATE · REPLACE WITH CERTIFICATE PHOTO"
+    # Keep the two footer lines apart: a long subtitle and a long note on one line collide.
+    note = "PHOTO PENDING"
     d.text(
-        (W - pad - d.textlength(note, font=f_mono_s), H - pad - 36),
+        (W - pad - d.textlength(note, font=f_mono_s), H - pad - 72),
         note,
         font=f_mono_s,
         fill=BLUEPRINT,
     )
+    d.text((pad, H - pad - 36), "GEOPHYSICAL ENGINEERING · UPN VETERAN YOGYAKARTA", font=f_mono_s, fill=INK_FAINT)
     return im
 
 
