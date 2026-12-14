@@ -1046,7 +1046,11 @@ html.user-cursor #credentials * { cursor: none !important; }
    on a 1440 stage), and 1320 x 0.498 = 45.6% is what puts DIMAS on the same cap at the same x. */
 .psx-hero__name {
   position: absolute; left: var(--edge); top: clamp(44px, 5.4vh, 110px); z-index: 1;
-  width: 41.3%; height: 40vh;
+  /* Equal caps: the fit is width-bound for both words, so the short word's box has to be the long
+     word's measure times the ratio of their ink widths (1415 / 2862, measured). Written against the
+     measure - `100%` minus both gutters, the same box the long line spans - instead of against the
+     stage, or the gutters' share leaks into the ratio and the two caps drift apart with the viewport. */
+  width: calc((100% - 2 * var(--edge)) * 0.4944); height: 40vh;
 }
 /* Both canvases take the same treatment: the -8% cancels the left margin the component draws for
    align="left" (so the ink starts on the gutter, not 8% inside it) and the -27% undoes the vertical
@@ -1132,7 +1136,7 @@ html.user-cursor #credentials * { cursor: none !important; }
   /* Same block on a phone: the two words keep one left edge, the badge in front, and the same box
      ratio as the desktop so both caps match - give the short word the measure and the pair reads as one
      big line and one small one, which is not the composition. */
-  .psx-hero__name { left: var(--edge); width: 41.3%; top: clamp(84px, 12vh, 132px); height: 24vh; }
+  .psx-hero__name { left: var(--edge); width: calc((100% - 2 * var(--edge)) * 0.4944); top: clamp(84px, 12vh, 132px); height: 24vh; }
   .psx-hero__br { left: var(--edge); right: var(--edge); top: clamp(184px, 26vh, 268px); height: 24vh; }
   /* The left gutter is 32px wide on a phone: the vertical caption has no column to live in. */
   .psx-hero__caption { display: none; }

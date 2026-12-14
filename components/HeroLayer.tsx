@@ -168,7 +168,7 @@ export default function HeroLayer() {
       </div>
 
       <div className="psx-hero__br">
-        <TechText {...TECH} invert lineStyle="solid" align="left" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} invert lineStyle="solid" strokeWidth={2.4} align="left" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );
