@@ -846,6 +846,7 @@ export function PrismHeroScrollShowcase({
 
     readTheme()
     redrawWords()
+
     if (document.fonts?.load) {
       document.fonts.load(`800 64px ${fontFamily}`).then(() => { if (!dead) redrawWords() }).catch(() => {})
       document.fonts.ready.then(() => { if (!dead) redrawWords() }).catch(() => {})
@@ -888,6 +889,24 @@ export function PrismHeroScrollShowcase({
     const ro = new ResizeObserver(resize)
     ro.observe(stage)
     resize()
+
+    // Compile every program now, not on the first frame that happens to show it. The console showed
+    // getShaderInfoLog / getProgramInfoLog / getProgramParameter burning ~60 ms *during* a scrub: the
+    // price of a program that first rendered mid-scroll. `compile()` walks the whole scene
+    // (traverse, not traverseVisible), so the hidden prism and the never-shown carousel warm up too.
+    try {
+      // Compile with the same target bound as the draw does: a program's cache key depends on where it
+      // renders (the canvas is sRGB, `rtMain` is linear, and one has MSAA), so warming up against the
+      // wrong target leaves the real one to compile mid-scroll.
+      renderer.setRenderTarget(rtMain)
+      renderer.compile(scene, camera)
+      renderer.setRenderTarget(null)
+      renderer.compile(postScene, postCam)
+    } catch (err) {
+      // A driver that refuses to pre-compile must not take the story down with it: the programs
+      // still compile on first render, just later.
+      console.warn("warm-up compile skipped", err)
+    }
 
     const io = new IntersectionObserver((entries) => { visible = entries[0]?.isIntersecting ?? true }, { rootMargin: "200px" })
     io.observe(root)
@@ -1042,7 +1061,7 @@ export function PrismHeroScrollShowcase({
       const vel = first ? 0 : THREE.MathUtils.clamp(velS * 0.35, -1, 1)
       carousel.visible = !hasSlot.current && carAlpha > 0.002
       carousel.position.z = -carOut * 2.5
-      for (let i = 0; i < cards.length; i++) {
+      for (let i = 0; carousel.visible && i < cards.length; i++) {
         const u = cards[i].mat.uniforms
         const d = i - carPos
         u.uTheta.value = d * STEP + (1 - carIn) * 1.5
@@ -1054,11 +1073,18 @@ export function PrismHeroScrollShowcase({
       if (idx !== activeIdx) {
         activeIdx = idx
         setActive(idx)
-        drawWord(ghost.canvas, projects[idx]?.title ?? "", fontFamily)
-        ghost.tex.needsUpdate = true
+        // Clearing a 2048x2048 canvas and re-uploading it (mipmaps included) on every certificate
+        // change was the hitch felt scrolling the wall - for a plane whose opacity is 0 for the whole
+        // beat, and whose word is empty anyway: there is no project carousel in this build.
+        const title = projects[idx]?.title ?? ""
+        if (!hasSlot.current && title) {
+          drawWord(ghost.canvas, title, fontFamily)
+          ghost.tex.needsUpdate = true
+        }
       }
-      setOpacity(metaRef.current, hasSlot.current ? 0 : carAlpha)
-      setOpacity(moreRef.current, hasSlot.current ? 0 : carAlpha * 0.9)
+      const chromeOp = hasSlot.current ? 0 : carAlpha
+      setOpacity(metaRef.current, chromeOp)
+      setOpacity(moreRef.current, chromeOp * 0.9)
       if (hasSlot.current && slotRef.current) {
         // The gallery owns the whole carousel beat. It does not pop in: the rail slides in from the
         // right as the beat opens and carries on out to the left as the statement wipes over it, so
