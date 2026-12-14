@@ -1020,7 +1020,9 @@ html.user-cursor #credentials * { cursor: none !important; }
    box (TechText fits a word to its width - measured: cap = width x 0.189 for DIMAS) so a full-measure
    box puts DIMAS at ~30% of the stage height instead of ~11%. The canvas max-height is the other
    limit: it caps the drawn size, so it has to grow with the target cap. */
-.psx-hero__name { position: absolute; left: 0; right: 0; top: clamp(44px, 7vh, 92px); z-index: 1; width: 100%; }
+/* The -27% lift below takes the ink ~16% of the canvas above its box, so the box starts clear of the
+   fixed nav rather than level with it. */
+.psx-hero__name { position: absolute; left: 0; right: 0; top: clamp(96px, 15vh, 168px); z-index: 1; width: 100%; }
 /* TechText draws its ink 8% in from the box (its own left margin for align="left"), which put the
    name 42px to the right of the eyebrow and the headline. One grid, one left edge: pull it back. */
 /* TechText centres the ink inside its canvas and the fit reserves ~28% of the canvas height as
