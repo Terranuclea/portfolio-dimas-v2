@@ -62,8 +62,9 @@ const TECH = {
 };
 
 /**
- * The hero beat's content: DIMAS across the top, SYAILENDRA across the bottom, the meta copy low on
- * the left, and the lanyard dead centre in front of all of it. This component is passed to the
+ * The hero beat's content, arranged as the demo: DIMAS and SYAILENDRA stacked as two lines off one
+ * left edge, the marginal caption vertical in the left gutter, the copy card top right, and the
+ * lanyard dead centre in front of all of it. This component is passed to the
  * prism story as `heroSlot`, which keeps the story's own stage, theme and beat timings intact — only
  * the WebGL prism object itself is gone.
  *
@@ -74,18 +75,22 @@ const TECH = {
 export default function HeroLayer() {
   return (
     <>
-      {/* The type leads: one full-width slab at the top, one at the bottom, and the badge hangs
-          straight through both. TechText fits a word to its box, so a full-measure box is what turns
-          the caps into 30% and 15% of the stage height. */}
+      {/* One block, two lines, one left edge: DIMAS on top, SYAILENDRA under it, and the badge hangs
+          straight through both. TechText fits a word to its box, so the line that has to match the
+          other's cap gets the box width that produces it (45.6% for a 5-glyph word against the long
+          name's measure). */}
       <div className="psx-hero__name">
         <TechText {...TECH} align="left" color="#b8353f" text="DIMAS" fontSize={460} intro="metrics" introDuration={1.5} />
       </div>
 
-      <div className="psx-hero__tl">
+      <div className="psx-hero__caption">
         <p className="psx-hero__eyebrow">
           <span>Geophysical Engineering</span>
           <span>UPN Veteran Yogyakarta</span>
         </p>
+      </div>
+
+      <div className="psx-hero__tl">
         <div className="psx-hero__headline">
           <GhostType
             base="Hi, I'm Allen."
@@ -158,7 +163,7 @@ export default function HeroLayer() {
       </div>
 
       <div className="psx-hero__br">
-        <TechText {...TECH} align="right" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} align="left" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );

@@ -1006,9 +1006,27 @@ html.user-cursor #credentials * { cursor: none !important; }
 .psx[data-wall="1"] .psx-hero { content-visibility: hidden; }
 /* The meta copy sits low on the left, out of the badge's way and off the type: it is the small print
    beside a composition that is carried by two words. */
+/* The copy is a card in the top right corner, the one element the demo puts outside the type block.
+   It used to sit low left, which crowded the tick rail - the stage's own scroll indicator - and read
+   as a layout sliding off the page. */
 .psx-hero__tl { z-index: 3;
-  position: absolute; left: var(--edge); bottom: clamp(120px, 27vh, 300px);
-  display: flex; flex-direction: column; gap: 10px; width: min(32ch, 34vw);
+  position: absolute; right: var(--edge); left: auto; top: clamp(118px, 18vh, 214px); bottom: auto;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  width: min(34ch, 30vw); padding: 16px 18px 18px;
+  background: rgba(242, 238, 232, 0.92); border: 1px solid var(--hair); border-radius: 12px;
+  backdrop-filter: blur(2px);
+}
+/* The marginal caption: vertical, in the left gutter, under the tick rail rather than beside it. */
+.psx-hero__caption {
+  position: absolute; left: var(--edge); bottom: clamp(34px, 6vh, 78px); z-index: 3;
+  pointer-events: none;
+}
+.psx-hero__caption .psx-hero__eyebrow { writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0.5; }
+/* Vertical text is as tall as its string is long: the pair wants ~390px of gutter under the name
+   block and a 720px-tall window has ~290, so the campus line drops out rather than letting the
+   caption climb into the type. */
+@media (max-height: 840px) {
+  .psx-hero__caption .psx-hero__eyebrow span + span { display: none; }
 }
 .psx-hero__eyebrow {
   display: flex; flex-wrap: wrap; gap: 4px 14px;
@@ -1016,20 +1034,17 @@ html.user-cursor #credentials * { cursor: none !important; }
   color: var(--psx-fg, var(--ink)); opacity: 0.62;
 }
 .psx-hero__eyebrow span + span::before { content: "·"; margin-right: 14px; }
-/* The type leads the composition: the box is the whole measure of the stage and the cap follows the
-   box (TechText fits a word to its width - measured: cap = width x 0.189 for DIMAS) so a full-measure
-   box puts DIMAS at ~30% of the stage height instead of ~11%. The canvas max-height is the other
-   limit: it caps the drawn size, so it has to grow with the target cap. */
-/* The -27% lift below takes the ink ~16% of the canvas above its box, so the box starts clear of the
-   fixed nav rather than level with it. */
-.psx-hero__name { position: absolute; left: 0; right: 0; top: clamp(96px, 15vh, 168px); z-index: 1; width: 100%; }
-/* TechText draws its ink 8% in from the box (its own left margin for align="left"), which put the
-   name 42px to the right of the eyebrow and the headline. One grid, one left edge: pull it back. */
-/* TechText centres the ink inside its canvas and the fit reserves ~28% of the canvas height as
-   padding, so a canvas pinned to the gutter still paints its word 27% down: lift it by that fraction.
-   Horizontally the -8% cancels the margin the component draws for align="left", and the gutter is
-   added back so the ink starts on the grid instead of bleeding off the screen edge. */
-.psx-hero__name canvas { display: block; width: 100%; height: auto; max-height: 64vh; transform: translate(calc(var(--edge) - 8%), -27%); }
+/* Two lines, one left edge, one cap. TechText fits a word to its box width (measured for this face:
+   cap = width x 0.184 for DIMAS, x 0.0917 for SYAILENDRA), so equal caps over one left edge means the
+   short word takes the narrower box: the long name keeps the full measure between the gutters (1320px
+   on a 1440 stage), and 1320 x 0.498 = 45.6% is what puts DIMAS on the same cap at the same x. */
+.psx-hero__name {
+  position: absolute; left: var(--edge); top: clamp(104px, 17vh, 206px); z-index: 1; width: 45.6%;
+}
+/* Both canvases take the same treatment: the -8% cancels the left margin the component draws for
+   align="left" (so the ink starts on the gutter, not 8% inside it) and the -27% undoes the vertical
+   padding the fit leaves, which puts the ink against the top of its own box. */
+.psx-hero__name canvas { display: block; width: 100%; height: auto; max-height: 64vh; transform: translate(-8%, -27%); }
 .psx-hero__catch {
   font-family: var(--display); font-weight: 700; font-size: clamp(15px, 1.35vw, 21px);
   line-height: 1.25; letter-spacing: -0.01em; color: var(--psx-fg, var(--ink)); max-width: 34ch;
@@ -1037,10 +1052,12 @@ html.user-cursor #credentials * { cursor: none !important; }
 /* ---------- ghost type (hero headline) ---------- */
 /* Same contract as the React Bits Pro component, drawn with this site's tokens: the base line types
    once and stays, the ending streams in as a dim ghost, then commits solid with an accent sweep. */
+/* Sized to the card, not to the viewport: the role line is `white-space: pre` so it cannot wrap, and
+   at 2.9vw "I'm a geophysicist" ran out of the right edge of its own card. */
 .ghost-type {
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(26px, 2.9vw, 44px);
+  font-size: clamp(19px, 2.05vw, 30px);
   line-height: 1.06;
   letter-spacing: -0.02em;
   color: var(--psx-fg, var(--ink));
@@ -1050,13 +1067,16 @@ html.user-cursor #credentials * { cursor: none !important; }
 .ghost-type__line--role { display: flex; align-items: baseline; min-height: 1.1em; }
 .ghost-type__prefix { white-space: pre; }
 .ghost-type__ending { opacity: 0.34; white-space: pre; }
-.ghost-type__ending.is--solid { opacity: 1; }
-/* The sweep wipes the accent through the committed ending, then settles to ink: background-clip on
-   text, no blend mode, so a near-white paper theme cannot flash. */
+/* The committed role is the whole accent block: the ending is one colour, never sliced. */
+.ghost-type__ending.is--solid { opacity: 1; color: var(--psx-accent, #b8353f); }
+/* The sweep is a gloss pass *over* that block: the gradient is accent with a travelling highlight, so
+   the word can never read as two colours with the cut mid-word (which is what "a vi|sioner" was - a
+   gradient from accent to ink washing across the line while it settled). No blend mode: a near-white
+   paper theme cannot flash. */
 .ghost-type__sweep.is--on {
-  background-image: linear-gradient(90deg, var(--psx-accent, #b8353f) 0 20%, var(--ink) 48% 100%);
-  background-size: 260% 100%;
-  background-position: -20% 0;
+  background-image: linear-gradient(100deg, var(--psx-accent, #b8353f) 0 42%, #e8798a 50%, var(--psx-accent, #b8353f) 58% 100%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1082,7 +1102,7 @@ html.user-cursor #credentials * { cursor: none !important; }
   font: inherit; padding: 2px 5px; border: 1px solid var(--hair); border-bottom-width: 2px;
   border-radius: 4px; background: rgba(247, 242, 230, 0.7);
 }
-@keyframes ghost-sweep { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@keyframes ghost-sweep { from { background-position: 130% 0; } to { background-position: -10% 0; } }
 @keyframes ghost-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .ghost-type__caret { display: none; }
@@ -1091,21 +1111,23 @@ html.user-cursor #credentials * { cursor: none !important; }
 }
 
 /* The headline is the one part of the copy that answers a click (accept the suggestion). */
-.psx-hero__headline { pointer-events: auto; max-width: 26ch; }
+.psx-hero__headline { pointer-events: auto; max-width: 100%; }
 @media (max-width: 760px) {
   .ghost-type { font-size: clamp(20px, 6.4vw, 28px); }
   .psx-hero__headline { max-width: 100%; }
   /* No Tab key on a phone: the hint is noise there, tap-to-accept still works. */
   .ghost-type__hint { display: none; }
   .psx-hero__eyebrow, .ghost-type { text-shadow: 0 0 7px rgba(232, 219, 214, 0.95), 0 0 14px rgba(232, 219, 214, 0.8); }
-  /* Same composition on a phone: full measure for both words, the badge in front, the note low left. */
-  .psx-hero__name { width: 100%; }
-  .psx-hero__name canvas { max-height: 22vh; }
-  .psx-hero__br { width: 100%; bottom: clamp(30px, 5vh, 64px); }
-  .psx-hero__br canvas { max-height: 14vh; }
-  /* On a phone the note and the badge want the same band: the badge wins the middle, so the copy
-     moves up under the name and sits above the badge layer. */
-  .psx-hero__tl { top: clamp(130px, 17vh, 190px); bottom: auto; z-index: 6; }
+  /* Same block on a phone: the two words keep one left edge, the badge in front. Equal caps need a
+     0.498 width ratio, which on a 390 gutter leaves both words too small to be a hero - so the short
+     word takes the measure and the long one is the pair's second line at its own size. */
+  .psx-hero__name { left: var(--edge); width: 100%; top: clamp(96px, 14vh, 150px); }
+  .psx-hero__name canvas { max-height: 18vh; }
+  .psx-hero__br { left: var(--edge); right: var(--edge); top: clamp(190px, 27vh, 280px); }
+  .psx-hero__br canvas { max-height: 11vh; }
+  /* The left gutter is 32px wide on a phone: the vertical caption has no column to live in. */
+  .psx-hero__caption { display: none; }
+  .psx-hero__tl { top: clamp(300px, 44vh, 420px); z-index: 6; width: calc(100% - var(--edge) * 2); right: var(--edge); }
   /* Phone only: the hanging strap runs straight through the copy column and grey-on-yellow stops
      being readable. A paper note over the scene is cheaper than moving the badge or the strap, and
      the strand still enters from the top edge above it. */
@@ -1124,23 +1146,23 @@ html.user-cursor #credentials * { cursor: none !important; }
    that crosses a word is depth, not a mistake. */
 .psx-hero__mid { z-index: 4; position: absolute; inset: 0; pointer-events: none; }
 /* The copy boxes are layout, not targets: they cover the badge and swallow the pointer. */
-.psx-hero__tl, .psx-hero__br, .psx-hero__eyebrow, .psx-hero__catch, .psx-hero__scroll { pointer-events: none; }
+.psx-hero__tl, .psx-hero__br, .psx-hero__eyebrow, .psx-hero__catch, .psx-hero__scroll, .psx-hero__caption { pointer-events: none; }
 .psx-hero__name canvas, .psx-hero__br canvas { pointer-events: auto; }
 
 .psx-hero__mid > * { position: absolute; inset: 0; pointer-events: auto; }
 /* The physics hangs the buckle at the lower of 42% of its own box or the space the card needs, so a
    shorter root is what shortens the strap: at 100svh the badge hung 250px below the stage centre. */
 @media (min-width: 761px) { .psx-hero__mid > * { height: 74svh !important; } }
+/* Second line of the block: same gutter, same cap, so its top is set by where the first line's ink
+   ends. No bottom edge rule any more - the block sits in the upper half exactly as the demo draws it,
+   which also clears the scroll cue that sits at the foot of the stage. */
 .psx-hero__br {
-  position: absolute; left: 0; right: 0; bottom: clamp(14px, 3vh, 38px); z-index: 1;
-  width: 100%; display: flex; justify-content: flex-end;
+  position: absolute; left: var(--edge); right: var(--edge); top: clamp(252px, 34vh, 412px); z-index: 1;
+  width: auto; display: flex; justify-content: flex-start;
 }
-/* The wrapper and the canvas both matched this rule, so the shift landed twice (+/-16%): shift the
-   canvas only, once. */
+/* The wrapper and the canvas both matched this rule once, so the shift landed twice: canvas only. */
 .psx-hero__br > .tech-text, .psx-hero__br canvas { display: block; width: 100%; height: auto; max-height: 34vh; }
-/* The long word is bottom-aligned: its canvas leaves ~25% of padding under the ink, so push it back
-   down onto the gutter. */
-.psx-hero__br canvas { transform: translate(calc(8% - var(--edge)), 25%); }
+.psx-hero__br canvas { transform: translate(-8%, -27%); }
 
 /* Narrow screens: the rack and the rail have no room beside the card, so the card keeps the stage
    and the two names hold the corners. */

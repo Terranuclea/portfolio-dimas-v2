@@ -326,11 +326,11 @@ const CSS = `
 .psx-cta:hover{background:var(--psx-fg);color:var(--psx-bg)}
 .psx-stage[data-tone="invert"] .psx-cta:hover{background:var(--psx-bg);color:var(--psx-fg)}
 .psx-cta:focus-visible,.psx-nav a:focus-visible,.psx-reset:focus-visible,.psx-more:focus-visible,.psx-gizmo svg:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
-.psx-ticks{position:absolute;left:clamp(14px,2.4vw,38px);top:32%;height:36%;width:60px;z-index:4;font-family:var(--psx-mono);font-size:9px;letter-spacing:.08em;transition:color .35s ease;pointer-events:none}
-.psx-ticks i{position:absolute;left:0;height:1px;width:7px;background:currentColor;opacity:.45}
+.psx-ticks{position:absolute;right:clamp(14px,2.4vw,38px);top:38%;height:32%;width:60px;z-index:4;font-family:var(--psx-mono);font-size:9px;letter-spacing:.08em;transition:color .35s ease;pointer-events:none}
+.psx-ticks i{position:absolute;right:0;height:1px;width:7px;background:currentColor;opacity:.45}
 .psx-ticks i.big{width:13px;opacity:.9}
-.psx-ticks b{position:absolute;left:0;top:0;width:18px;height:2px;background:currentColor;font-weight:400}
-.psx-ticks b span{position:absolute;left:26px;top:-5px;white-space:nowrap;text-transform:uppercase}
+.psx-ticks b{position:absolute;right:0;top:0;width:18px;height:2px;background:currentColor;font-weight:400}
+.psx-ticks b span{position:absolute;right:26px;top:-5px;white-space:nowrap;text-transform:uppercase}
 .psx-gizmo{display:none;position:absolute;right:clamp(18px,3vw,44px);top:clamp(84px,13vh,150px);z-index:4;flex-direction:column;align-items:center;gap:8px;font-family:var(--psx-mono);font-size:9px;letter-spacing:.04em}
 .psx-gizmo .q{display:flex;gap:8px;opacity:.75;font-variant-numeric:tabular-nums}
 .psx-gizmo svg{width:62px;height:62px;cursor:grab;touch-action:none;overflow:visible}
@@ -903,10 +903,19 @@ export function PrismHeroScrollShowcase({
       // Compile with the same target bound as the draw does: a program's cache key depends on where it
       // renders (the canvas is sRGB, `rtMain` is linear, and one has MSAA), so warming up against the
       // wrong target leaves the real one to compile mid-scroll.
+      //
+      // `checkShaderErrors` is off *for the warm-up only*: with it on, three queries the link status of
+      // every program it creates, and on Intel/ANGLE (D3D11) that query is what filled the console with
+      // `GL_INVALID_VALUE: glGetProgramiv: Program object expected` - once per program, 24 of them.
+      // Turning it off during the pre-compile removes the query, not the checking: real renders below
+      // still run with it on, so a genuinely broken shader still reports.
+      const checking = renderer.debug.checkShaderErrors
+      renderer.debug.checkShaderErrors = false
       renderer.setRenderTarget(rtMain)
       renderer.compile(scene, camera)
       renderer.setRenderTarget(null)
       renderer.compile(postScene, postCam)
+      renderer.debug.checkShaderErrors = checking
     } catch (err) {
       // A driver that refuses to pre-compile must not take the story down with it: the programs
       // still compile on first render, just later.
