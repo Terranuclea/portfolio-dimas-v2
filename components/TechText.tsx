@@ -810,10 +810,14 @@ export default function TechText({
         ? typing
         : dragging >= 0
           ? dragging
-          : active
-            ? glyphAt(pointer.inside ? pointer.x : lens.x, pointer.inside ? pointer.y : lens.y)
+          : pointer.inside && active
+            ? glyphAt(pointer.x, pointer.y)
             : -1;
-      if (focus >= 0 && s.selection) {
+      // Only a pointer, or a hand already on a letter, can focus one. The sweep sets `active` too, and
+      // reading the focus off the lens while it swept meant the selection frame, its handles and the size
+      // chip rode across the resting word on their own - the marquee and the hollow echo that made the
+      // hero read as untidy with nobody touching it.
+      if (focus >= 0 && s.selection && !introducing) {
         const glyph = glyphs[focus];
         const bx1 = glyph.box.x1 + glyph.offset.x - 6;
         const by1 = glyph.box.y1 + glyph.offset.y - 6;
@@ -834,7 +838,7 @@ export default function TechText({
         frame.y2 = approach(frame.y2, by2, dt, glide);
         frame.index = focus;
       }
-      frame.alpha = approach(frame.alpha, focus >= 0 && s.selection ? 1 : 0, dt, 0.1);
+      frame.alpha = approach(frame.alpha, focus >= 0 && s.selection && !introducing ? 1 : 0, dt, 0.1);
 
       glyphs.forEach((glyph, i) => {
         const target = introducing
