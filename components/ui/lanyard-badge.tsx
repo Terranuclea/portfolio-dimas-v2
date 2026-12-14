@@ -489,8 +489,19 @@ export default function LanyardBadge({
       const T = pts[iT]
       const C = pts[iC]
       const swing = swingAngle(T, C)
+      // The clip is the root, not the window: the root is `overflow-hidden` and only ~74svh tall, so the
+      // bound is (bottom of root - card height) in the root's own coordinates. A held card also swings,
+      // and a tilted rectangle is taller than an upright one - that extra height is what a plain clamp on
+      // the pointer target cannot see, and it is why "it crops when I drag it" outlived two clamps. The
+      // correction pulls the render up only when the tilt would cross the edge: no jump on grab, the
+      // pinned card just stops descending while the strand keeps swinging.
+      // The transformed element is taller than the card face: it also carries the ring and the clip.
+      const cardH = ch + ringR + clipH
+      const dip = (cw / 2) * Math.abs(Math.sin(-swing)) + cardH * (Math.cos(swing) - 1)
+      const limit = H - dip - cardH
+      const ty = Math.min(T.y + ringR, limit)
       card.style.transform =
-        "translate3d(" + (T.x - cw / 2).toFixed(2) + "px," + (T.y + ringR).toFixed(2) + "px,0) rotate(" + (-swing).toFixed(4) + "rad)"
+        "translate3d(" + (T.x - cw / 2).toFixed(2) + "px," + ty.toFixed(2) + "px,0) rotate(" + (-swing).toFixed(4) + "rad)"
       inner.style.transform = "perspective(1100px) rotateY(" + spin.a.toFixed(4) + "rad)"
       const edge = 1 - Math.abs(Math.cos(spin.a))
       inner.style.setProperty("--lyd-dim", (edge * 0.5).toFixed(3))
@@ -561,22 +572,20 @@ export default function LanyardBadge({
         steps++
         if (drag) {
           const T = pts[iT]
-          // Bound the card to what is actually on screen, not to the root's own box: on the story
-          // stage the root is wider than the viewport and offset inside it, so a card dragged to the
-          // root's edge has already left the page and the next thing that happens is a crop - the
-          // strap leaves the frame and the badge reads as torn off. The clamp goes on the pointer's
-          // target rather than on the position, so the spring never fights the hand.
+          // Two boxes bound the card, intersected: what is visible, and the root's own box. The root is
+          // the element that clips - it is `overflow-hidden` and only ~74svh tall - so a card held
+          // inside the window but past the root's lower edge is still cut. That is why "it crops when I
+          // drag it" survived a clamp written against `innerWidth` / `innerHeight` alone: the visible
+          // viewport is taller than the box doing the clipping, so the card was legal and still sliced.
           const box = root.getBoundingClientRect()
           const halfW = cw / 2 + 6
-          const loX = -box.left + halfW
-          const hiX = window.innerWidth - box.left - halfW
+          const loX = Math.max(0, -box.left + halfW)
+          const hiX = Math.min(W, window.innerWidth - box.left) - halfW
           drag.tx = Math.min(Math.max(drag.tx, Math.min(loX, hiX)), Math.max(loX, hiX))
-          // Whole card, both axes: half a badge hanging off the bottom edge is the same defect as a
-          // strap leaving the side.
-          const loY = -box.top + 4
-          // The anchor is the clip, which sits above the card's top edge, and a card mid-swing carries a
-          // little rotation: the margin covers both, so the clamp holds the whole badge on screen.
-          const hiY = window.innerHeight - box.top - ch - 48
+          // Vertical bound is the root's own height (it is the element that clips); the tilt is handled
+          // where the box is measured exactly, in `place()`.
+          const loY = 4
+          const hiY = H - (ch + ringR + clipH) - 4
           drag.ty = Math.min(Math.max(drag.ty, Math.min(loY, hiY)), Math.max(loY, hiY))
           T.px = T.x
           T.py = T.y

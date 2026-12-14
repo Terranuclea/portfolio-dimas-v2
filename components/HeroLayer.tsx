@@ -41,15 +41,20 @@ const TECH = {
   // A soft falloff dims the letters far from the pointer: over a two-word name that reads as a
   // word fading out. A hard edge keeps every glyph at full ink wherever the cursor is.
   softness: 0.18,
-  dashLength: 3,
-  dashGap: 2.5,
-  strokeWidth: 1.4,
+  // The hollow line traces its silhouette with a solid stroke (the reference does); the dashes stay
+  // for the solid line's hover reveal, where the dash pattern is the tech texture.
+  lineStyle: "solid" as const,
+  dashLength: 4,
+  dashGap: 2,
+  strokeWidth: 1.5,
   specks: 12,
-  selection: false,
+  selection: true,
   labels: true,
-  // Dragging a glyph walks it out of its own canvas, which crops the word and leaves a dashed
-  // ghost behind: the pointer is the interaction, not a drag handle.
-  draggable: false,
+  // The wordmark is meant to be handled: the frame glides letter to letter, a letter can be dragged
+  // off its baseline and springs home, a click kicks it and the ripple carries the outline to its
+  // neighbours. The canvas is given vertical slack in CSS so a dragged glyph has room to move
+  // instead of being clipped at its own edge.
+  draggable: true,
   bounce: 0.42,
   clickKick: true,
   guides: false,
@@ -62,9 +67,9 @@ const TECH = {
 };
 
 /**
- * The hero beat's content, arranged as the demo: DIMAS and SYAILENDRA stacked as two lines off one
- * left edge, the marginal caption vertical in the left gutter, the copy card top right, and the
- * lanyard dead centre in front of all of it. This component is passed to the
+ * The hero beat's content, arranged as the reference: DIMAS and SYAILENDRA stacked as two lines off
+ * one left edge - the first solid, the second hollow - the marginal caption vertical in the left
+ * gutter, the copy card top right, and the lanyard dead centre in front of all of it. This component is passed to the
  * prism story as `heroSlot`, which keeps the story's own stage, theme and beat timings intact — only
  * the WebGL prism object itself is gone.
  *
@@ -75,10 +80,10 @@ const TECH = {
 export default function HeroLayer() {
   return (
     <>
-      {/* One block, two lines, one left edge: DIMAS on top, SYAILENDRA under it, and the badge hangs
-          straight through both. TechText fits a word to its box, so the line that has to match the
-          other's cap gets the box width that produces it (45.6% for a 5-glyph word against the long
-          name's measure). */}
+      {/* One block, two lines, one left edge: DIMAS solid on top, SYAILENDRA hollow under it, and the
+          badge hangs straight through both. TechText fits a word to its box, so the line that has to
+          match the other's cap gets the box width that produces it (45.6% for a 5-glyph word against
+          the long name's measure). */}
       <div className="psx-hero__name">
         <TechText {...TECH} align="left" color="#b8353f" text="DIMAS" fontSize={460} intro="metrics" introDuration={1.5} />
       </div>
@@ -163,7 +168,7 @@ export default function HeroLayer() {
       </div>
 
       <div className="psx-hero__br">
-        <TechText {...TECH} align="left" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} invert lineStyle="solid" align="left" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );

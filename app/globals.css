@@ -997,8 +997,12 @@ html.user-cursor #credentials * { cursor: none !important; }
    corners of the stage rather than stacked in one column. The layer is faded by the story's own
    hero curve (components/ui/prism-hero-scroll-showcase.tsx), so it hands over to the carousel beat
    exactly where the WebGL word used to. */
+/* Above the slot's other beats: the gallery mounts a z-30 hit layer inside the same slot, and at that
+   level a sibling's z-index decides the pointer before paint order does - the badge and the type were
+   reachable only where that layer happened to have no interactive child, which is why the drag and the
+   hover "sometimes" died. `data-wall` still hides the whole layer while the wall covers the stage. */
 .psx-hero {
-  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  position: absolute; inset: 0; z-index: 40; pointer-events: none;
   will-change: opacity, transform;
 }
 /* The wall owns the stage: everything under it is skipped rather than painted behind an opaque
@@ -1018,10 +1022,12 @@ html.user-cursor #credentials * { cursor: none !important; }
 }
 /* The marginal caption: vertical, in the left gutter, under the tick rail rather than beside it. */
 .psx-hero__caption {
-  position: absolute; left: var(--edge); bottom: clamp(34px, 6vh, 78px); z-index: 3;
+  position: absolute; left: var(--edge); bottom: clamp(6px, 1vh, 22px); z-index: 3;
   pointer-events: none;
 }
-.psx-hero__caption .psx-hero__eyebrow { writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0.5; }
+/* Vertical text is as tall as its string: the pair ran 390px and the name block now ends near 510,
+   so the caption is set smaller to keep a margin under the type. */
+.psx-hero__caption .psx-hero__eyebrow { writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0.5; font-size: 9px; letter-spacing: 0.16em; }
 /* Vertical text is as tall as its string is long: the pair wants ~390px of gutter under the name
    block and a 720px-tall window has ~290, so the campus line drops out rather than letting the
    caption climb into the type. */
@@ -1039,12 +1045,17 @@ html.user-cursor #credentials * { cursor: none !important; }
    short word takes the narrower box: the long name keeps the full measure between the gutters (1320px
    on a 1440 stage), and 1320 x 0.498 = 45.6% is what puts DIMAS on the same cap at the same x. */
 .psx-hero__name {
-  position: absolute; left: var(--edge); top: clamp(104px, 17vh, 206px); z-index: 1; width: 45.6%;
+  position: absolute; left: var(--edge); top: clamp(44px, 5.4vh, 110px); z-index: 1;
+  width: 41.3%; height: 40vh;
 }
 /* Both canvases take the same treatment: the -8% cancels the left margin the component draws for
    align="left" (so the ink starts on the gutter, not 8% inside it) and the -27% undoes the vertical
    padding the fit leaves, which puts the ink against the top of its own box. */
-.psx-hero__name canvas { display: block; width: 100%; height: auto; max-height: 64vh; transform: translate(-8%, -27%); }
+/* The canvas fills the box and the wordmark centres inside it, which is what buys the drag slack:
+   a letter pulled off its baseline needs canvas around it or it is clipped at its own edge. The
+   -5% cancels the margin the component draws inside the box for `align="left"` (it is 5%, not 8%),
+   so the ink starts on the gutter rather than inside it. */
+.psx-hero__name canvas, .psx-hero__br canvas { display: block; width: 100%; height: 100%; transform: translateX(-5%); }
 .psx-hero__catch {
   font-family: var(--display); font-weight: 700; font-size: clamp(15px, 1.35vw, 21px);
   line-height: 1.25; letter-spacing: -0.01em; color: var(--psx-fg, var(--ink)); max-width: 34ch;
@@ -1118,13 +1129,11 @@ html.user-cursor #credentials * { cursor: none !important; }
   /* No Tab key on a phone: the hint is noise there, tap-to-accept still works. */
   .ghost-type__hint { display: none; }
   .psx-hero__eyebrow, .ghost-type { text-shadow: 0 0 7px rgba(232, 219, 214, 0.95), 0 0 14px rgba(232, 219, 214, 0.8); }
-  /* Same block on a phone: the two words keep one left edge, the badge in front. Equal caps need a
-     0.498 width ratio, which on a 390 gutter leaves both words too small to be a hero - so the short
-     word takes the measure and the long one is the pair's second line at its own size. */
-  .psx-hero__name { left: var(--edge); width: 100%; top: clamp(96px, 14vh, 150px); }
-  .psx-hero__name canvas { max-height: 18vh; }
-  .psx-hero__br { left: var(--edge); right: var(--edge); top: clamp(190px, 27vh, 280px); }
-  .psx-hero__br canvas { max-height: 11vh; }
+  /* Same block on a phone: the two words keep one left edge, the badge in front, and the same box
+     ratio as the desktop so both caps match - give the short word the measure and the pair reads as one
+     big line and one small one, which is not the composition. */
+  .psx-hero__name { left: var(--edge); width: 41.3%; top: clamp(84px, 12vh, 132px); height: 24vh; }
+  .psx-hero__br { left: var(--edge); right: var(--edge); top: clamp(184px, 26vh, 268px); height: 24vh; }
   /* The left gutter is 32px wide on a phone: the vertical caption has no column to live in. */
   .psx-hero__caption { display: none; }
   .psx-hero__tl { top: clamp(300px, 44vh, 420px); z-index: 6; width: calc(100% - var(--edge) * 2); right: var(--edge); }
@@ -1149,7 +1158,12 @@ html.user-cursor #credentials * { cursor: none !important; }
 .psx-hero__tl, .psx-hero__br, .psx-hero__eyebrow, .psx-hero__catch, .psx-hero__scroll, .psx-hero__caption { pointer-events: none; }
 .psx-hero__name canvas, .psx-hero__br canvas { pointer-events: auto; }
 
-.psx-hero__mid > * { position: absolute; inset: 0; pointer-events: auto; }
+/* The lanyard layer covers the whole stage, so it must not be a hit target itself: with `auto` the
+   badge's box swallowed every pointer that should have reached the wordmark, and the type - whose
+   whole point is the hover, the drag and the click kick - could not be touched at all. Only the card
+   answers the pointer. */
+.psx-hero__mid > * { position: absolute; inset: 0; pointer-events: none; }
+.psx-hero__mid > * > [role="button"] { pointer-events: auto; }
 /* The physics hangs the buckle at the lower of 42% of its own box or the space the card needs, so a
    shorter root is what shortens the strap: at 100svh the badge hung 250px below the stage centre. */
 @media (min-width: 761px) { .psx-hero__mid > * { height: 74svh !important; } }
@@ -1157,12 +1171,9 @@ html.user-cursor #credentials * { cursor: none !important; }
    ends. No bottom edge rule any more - the block sits in the upper half exactly as the demo draws it,
    which also clears the scroll cue that sits at the foot of the stage. */
 .psx-hero__br {
-  position: absolute; left: var(--edge); right: var(--edge); top: clamp(252px, 34vh, 412px); z-index: 1;
-  width: auto; display: flex; justify-content: flex-start;
+  position: absolute; left: var(--edge); right: var(--edge); top: clamp(212px, 27.4vh, 470px); z-index: 1;
+  width: auto; height: 40vh;
 }
-/* The wrapper and the canvas both matched this rule once, so the shift landed twice: canvas only. */
-.psx-hero__br > .tech-text, .psx-hero__br canvas { display: block; width: 100%; height: auto; max-height: 34vh; }
-.psx-hero__br canvas { transform: translate(-8%, -27%); }
 
 /* Narrow screens: the rack and the rail have no room beside the card, so the card keeps the stage
    and the two names hold the corners. */

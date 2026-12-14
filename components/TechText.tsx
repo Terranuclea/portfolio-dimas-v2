@@ -56,6 +56,10 @@ export default function TechText({
   strokeWidth = 1.5,
   lineStyle = "dashed",
   reveal = "letter",
+  // Not in the vendor component: draw every glyph as its outline at rest and fill the one under the
+  // pointer (the inverse of `reveal: "letter"`). The reference sets its second name line hollow, and
+  // the alternative - colouring the fill transparent - hides the word instead of filling it in.
+  invert = false,
   specks = 15,
   selection = true,
   labels = true,
@@ -92,6 +96,7 @@ export default function TechText({
       strokeWidth,
       lineStyle,
       reveal,
+      invert,
       specks,
       selection,
       labels,
@@ -233,17 +238,19 @@ export default function TechText({
       const probe = scratchCtx;
       setFont(probe, s, s.fontSize);
       let m = probe.measureText(s.text);
+      // Fit and margin follow the published component (0.9 / 0.66 and a 5% margin): the local copy
+      // had drifted to 0.86 / 0.72 and 8%, which moved every measurement taken off the canvas.
       const fit = Math.min(
         1,
-        (width * 0.86) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
-        (height * 0.72) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1)
+        (width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
+        (height * 0.66) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1)
       );
       const size = s.fontSize * fit;
       setFont(probe, s, size);
       m = probe.measureText(s.text);
       const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
       const inkHeight = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-      const margin = width * 0.08;
+      const margin = width * 0.05;
       const start =
         s.align === "left" ? margin : s.align === "right" ? width - margin - inkWidth : (width - inkWidth) / 2;
       const x = start + m.actualBoundingBoxLeft;
@@ -812,9 +819,13 @@ export default function TechText({
           ? introKind === "type" && (i === typing || (typing >= 0 && i > typing))
             ? 1
             : 0
-          : s.reveal === "letter" && i === focus && i !== dragging
-            ? 1
-            : 0;
+          : s.invert
+            ? i === focus && i !== dragging
+              ? 0
+              : 1
+            : s.reveal === "letter" && i === focus && i !== dragging
+              ? 1
+              : 0;
         if (introducing && glyph.shown === 0) glyph.outline = target;
         glyph.outline = approach(glyph.outline, target, dt, 0.09);
         if (Math.abs(glyph.outline - target) > 0.002) moving = true;
