@@ -1014,12 +1014,22 @@ html.user-cursor #credentials * { cursor: none !important; }
    It used to sit low left, which crowded the tick rail - the stage's own scroll indicator - and read
    as a layout sliding off the page. */
 .psx-hero__tl { z-index: 3;
-  position: absolute; right: var(--edge); left: auto; top: clamp(118px, 18vh, 214px); bottom: auto;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-  width: min(34ch, 30vw); padding: 16px 18px 18px;
-  background: rgba(242, 238, 232, 0.92); border: 1px solid var(--hair); border-radius: 12px;
-  backdrop-filter: blur(2px);
+  position: absolute; right: var(--edge); left: auto; top: clamp(112px, 17vh, 200px); bottom: auto;
+  width: min(21.5rem, 30vw);
 }
+/* The supplied spotlight card (box.txt) is the copy block's surface now: its own border, its paper
+   backdrop and the pointer-tracked light instead of the flat panel this slot used to paint. */
+.psx-hero__glow { width: 100%; padding: 18px 20px 20px; border-radius: 14px; }
+.psx-hero__intro { display: flex; flex-direction: column; align-items: flex-start; }
+/* The guide's introduction stack: a tracked roles line, the headline, an accent rule, then the note. */
+.psx-hero__intro-roles {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 0 0 12px; font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft);
+}
+.psx-hero__intro-roles span[aria-hidden] { color: var(--psx-accent, #b8353f); }
+.psx-hero__intro-rule { display: block; width: 52px; height: 2px; margin: 14px 0 12px; background: var(--psx-accent, #b8353f); }
+.psx-hero__intro-note { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--ink-soft); max-width: 34ch; }
 /* The marginal caption: vertical, in the left gutter, under the tick rail rather than beside it. */
 .psx-hero__caption {
   position: absolute; left: var(--edge); bottom: clamp(6px, 1vh, 22px); z-index: 3;
@@ -1063,7 +1073,11 @@ html.user-cursor #credentials * { cursor: none !important; }
    component measures the pointer against this element's rect, and a transform on the canvas moved the
    pixels without moving the coordinates the hit test used, so the letter that answered was whichever
    sat half a letter to the left of the one under the cursor. */
-.psx-hero__name, .psx-hero__br { transform: translateX(-5%); }
+.psx-hero__name { transform: translateX(-5%); }
+/* The second line ends on the right gutter instead of starting on the left one: the guide anchors its
+   two name lines on opposite edges, and with both on the left the whole block crowded the left third
+   of the frame. `align="right"` leaves an 8% margin inside the box, so the box is pushed 8% out. */
+.psx-hero__br { transform: translateX(4.9%); }
 .psx-hero__catch {
   font-family: var(--display); font-weight: 700; font-size: clamp(15px, 1.35vw, 21px);
   line-height: 1.25; letter-spacing: -0.01em; color: var(--psx-fg, var(--ink)); max-width: 34ch;
@@ -1148,12 +1162,8 @@ html.user-cursor #credentials * { cursor: none !important; }
   /* Phone only: the hanging strap runs straight through the copy column and grey-on-yellow stops
      being readable. A paper note over the scene is cheaper than moving the badge or the strap, and
      the strand still enters from the top edge above it. */
-  .psx-hero__tl {
-    background: rgba(242, 238, 232, 0.96);
-    backdrop-filter: blur(3px);
-    border-radius: 10px;
-    padding: 12px 14px 14px;
-  }
+  .psx-hero__glow { border-radius: 12px; padding: 14px 16px 16px; }
+  .psx-hero__intro-note { display: none; }
 }
 
 /* The badge hangs from the page, not from a cut rope: the root is the whole stage, so the two

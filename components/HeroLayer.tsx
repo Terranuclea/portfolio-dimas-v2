@@ -4,6 +4,7 @@ import * as React from "react";
 import GhostType from "./GhostType";
 import TechText from "./TechText";
 import LanyardBadge from "./ui/lanyard-badge";
+import { GlowCard } from "./ui/spotlight-card";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio-dimas-v2";
 
@@ -96,29 +97,48 @@ export default function HeroLayer() {
       </div>
 
       <div className="psx-hero__tl">
-        <div className="psx-hero__headline">
-          <GhostType
-            base="Hi, I'm Allen."
-            linePrefix="I'm "
-            completions={ROLES}
-            align="left"
-            typeSpeed={45}
-            streamSpeed={70}
-            streamBy="word"
-            thinkDelay={600}
-            acceptDelay={1200}
-            holdDelay={1800}
-            clearStyle="select"
-            caret="bar"
-            hint
-            hintLabel="Tab"
-            sweep
-            loop
-            startOnView
-            pauseOnHover
-            clickToAccept
-          />
-        </div>
+        {/* The copy block follows the supplied hero guide (porto_hero.txt): a tracked roles line, the
+            headline that types itself, an accent rule, then the description. The whole stack now sits
+            in the supplied spotlight card (box.txt) so the light follows the pointer across it. */}
+        <GlowCard customSize glowColor="accent" className="psx-hero__glow">
+          <div className="psx-hero__intro">
+            <p className="psx-hero__intro-roles">
+              <span>Geophysicist</span>
+              <span aria-hidden>/</span>
+              <span>Data</span>
+              <span aria-hidden>/</span>
+              <span>Builder</span>
+            </p>
+            <div className="psx-hero__headline">
+              <GhostType
+                base="Hi, I'm Allen."
+                linePrefix="I'm "
+                completions={ROLES}
+                align="left"
+                typeSpeed={45}
+                streamSpeed={70}
+                streamBy="word"
+                thinkDelay={600}
+                acceptDelay={1200}
+                holdDelay={1800}
+                clearStyle="select"
+                caret="bar"
+                hint
+                hintLabel="Tab"
+                sweep
+                loop
+                startOnView
+                pauseOnHover
+                clickToAccept
+              />
+            </div>
+            <span className="psx-hero__intro-rule" />
+            <p className="psx-hero__intro-note">
+              Exploration geophysics across oil, gas and geothermal: seismic, well logs, and the
+              pipelines that turn them into decisions.
+            </p>
+          </div>
+        </GlowCard>
       </div>
 
       <div className="psx-hero__mid">
@@ -167,8 +187,12 @@ export default function HeroLayer() {
         />
       </div>
 
+      {/* The guide's two lines: the first anchored on the left gutter, the second on the right, so the
+          block spans the full measure instead of crowding the left third. TechText fits a word to its
+          box, so the short word gets the box width that produces the long word's cap (45.6% of the
+          measure, the ratio of their ink widths). */}
       <div className="psx-hero__br">
-        <TechText {...TECH} invert lineStyle="solid" strokeWidth={2.4} align="left" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} invert lineStyle="solid" strokeWidth={2.4} align="right" color="#14110f" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );

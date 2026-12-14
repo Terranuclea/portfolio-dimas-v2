@@ -301,7 +301,7 @@ const CSS = `
    portal and the service panels), so the hero and the credential wall scroll over this instead
    of over a full-screen fragment shader. It is a compositor-only layer: the only thing that
    changes per frame is one transform. */
-.psx-bg{position:absolute;inset:-14%;z-index:0;pointer-events:none;will-change:transform;background-color:#e8dbd6;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='312' height='312'><g fill='none' stroke-width='1'><g stroke='%23b8353f' opacity='0.34'><path d='M-7 0H7M0 -7V7'/></g><g stroke='%230e6f78' opacity='0.26' transform='translate%281.2%2C1.2%29'><path d='M-7 0H7M0 -7V7'/></g></g></svg>"),radial-gradient(72% 58% at 52% 44%,rgba(246,238,233,0.4),rgba(246,238,233,0) 80%),repeating-linear-gradient(0deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px),repeating-linear-gradient(90deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px);background-size:312px 312px,auto 100%,104px 104px,104px 104px;background-position:0 0}
+.psx-bg{position:absolute;inset:-14%;z-index:0;pointer-events:none;will-change:transform;background-color:#e8dbd6;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='312' height='312'><g fill='none' stroke='%23b8353f' stroke-width='1' opacity='0.3'><path d='M-7 0H7M0 -7V7'/></g></svg>"),radial-gradient(72% 58% at 52% 44%,rgba(246,238,233,0.4),rgba(246,238,233,0) 80%),repeating-linear-gradient(0deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px),repeating-linear-gradient(90deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px);background-size:312px 312px,auto 100%,104px 104px,104px 104px;background-position:0 0}
 .psx-probe{position:absolute;width:0;height:0;visibility:hidden;pointer-events:none}
 .psx-sheet{position:absolute;inset:0;background:var(--psx-fg);color:var(--psx-bg);transform:translate3d(0,100%,0);visibility:hidden;will-change:transform,clip-path;overflow:hidden}
 .psx-sheet::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,color-mix(in srgb,var(--psx-bg) 22%,transparent) 1px,transparent 1.5px);background-size:120px 120px;background-position:60px 60px}
@@ -315,15 +315,40 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.psx-copy{transition:none}}
 .psx-line{display:block;width:fit-content;background:var(--psx-bg);color:var(--psx-fg);font-weight:800;letter-spacing:-.02em;line-height:1.05;font-size:clamp(24px,4.6vw,64px);padding:.12em .28em .16em;clip-path:inset(0 100% 0 0)}
 .psx-note{margin:18px 0 0;font-family:var(--psx-mono);font-size:12px;line-height:1.6;color:color-mix(in srgb,var(--psx-bg) 72%,transparent);max-width:44ch;opacity:0}
-.psx-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(16px,2.6vw,34px) clamp(18px,3vw,44px);z-index:5;color:var(--psx-fg)}
+.psx-header{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto auto;align-items:center;height:84px;padding-inline:clamp(18px,3vw,44px);z-index:5;color:var(--psx-fg)}
+/* The guide's navbar (porto_hero.txt): the status note at the left edge, then the links and the pill
+   grouped at the right end. The links sit at the right, not centred, because the lanyard leaves the top
+   edge through the centre and the strap crossed the labels; the guide itself has no strap there. */
+/* The guide drops the pill's label on small screens and keeps the disc. */
+@media (max-width:1023px){.psx-cta>span:first-child{display:none}}
+.psx-status{grid-column:1;justify-self:start;display:none;align-items:center;gap:8px;font-family:var(--psx-mono);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--psx-fg) 62%,transparent);white-space:nowrap}
+.psx-status b{font-weight:600;color:var(--psx-fg)}
+.psx-status i{position:relative;width:7px;height:7px;margin-right:2px;border-radius:50%;background:var(--psx-pri,#b8353f)}
+.psx-status i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:psx-breathe 2.4s cubic-bezier(.16,1,.3,1) infinite}
+@keyframes psx-breathe{0%{opacity:.55;transform:scale(1)}70%,100%{opacity:0;transform:scale(3)}}
+@media (min-width:1280px){.psx-status{display:inline-flex}}
 .psx-stage[data-tone="invert"] .psx-header,.psx-stage[data-tone="invert"] .psx-ticks{color:var(--psx-bg)}
 .psx-brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.04em;font-size:clamp(13px,1.5vw,20px);min-width:0}
 .psx-brand svg{width:1.05em;height:1.05em;flex:none}
-.psx-nav{display:flex;gap:clamp(16px,2.4vw,34px);font-family:var(--psx-mono);font-size:11px;letter-spacing:.04em}
-.psx-nav a,.psx-more{color:inherit;text-decoration:none;opacity:.85;transition:opacity .2s}
+.psx-nav{grid-column:2;justify-self:end;margin-right:clamp(14px,1.6vw,26px);display:flex;align-items:center;gap:clamp(18px,2.6vw,44px);font-family:var(--display);font-size:clamp(12px,1.05vw,13.5px);font-weight:500;letter-spacing:.075em;text-transform:uppercase}
+.psx-nav a,.psx-more{color:inherit;text-decoration:none;opacity:.9;transition:opacity .2s;display:inline-flex;align-items:center;min-height:40px}
 .psx-nav a:hover,.psx-more:hover{opacity:1}
-.psx-cta{flex:none;font-family:var(--psx-mono);font-size:11px;color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:9px 16px;transition:background .25s,color .25s}
-.psx-cta:hover{background:var(--psx-fg);color:var(--psx-bg)}
+/* The label rolls up and out as its twin rises into place, the guide's menu hover. */
+.psx-roll{position:relative;display:inline-block;overflow:hidden;line-height:1.25}
+.psx-roll>span{display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.psx-roll>span+span{position:absolute;inset:0;transform:translateY(100%)}
+.psx-nav a:hover .psx-roll>span:first-child{transform:translateY(-100%)}
+.psx-nav a:hover .psx-roll>span+span{transform:translateY(0)}
+.psx-cta{grid-column:3;justify-self:end;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 5px 0 20px;overflow:hidden;border:1px solid color-mix(in srgb,var(--psx-fg) 40%,transparent);border-radius:999px;color:var(--psx-fg);text-decoration:none;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;transition:color .4s cubic-bezier(.16,1,.3,1),border-color .4s cubic-bezier(.16,1,.3,1)}
+.psx-cta::before{content:"";position:absolute;z-index:-1;top:50%;right:22px;width:34px;height:34px;margin:-17px -17px 0 0;border-radius:50%;background:var(--psx-fg);transform:scale(0);transition:transform .65s cubic-bezier(.16,1,.3,1)}
+.psx-cta__mark{position:relative;display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border-radius:50%;background:var(--psx-pri,#b8353f);color:#f2eee8;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.psx-cta__mark svg{position:absolute;width:17px;height:17px;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.psx-cta__mark svg+svg{transform:translate(-160%,160%)}
+.psx-cta:hover{background:transparent;color:var(--psx-bg);border-color:var(--psx-fg)}
+.psx-cta:hover::before{transform:scale(14)}
+.psx-cta:hover .psx-cta__mark{transform:scale(1.06)}
+.psx-cta:hover .psx-cta__mark svg:first-child{transform:translate(160%,-160%)}
+.psx-cta:hover .psx-cta__mark svg+svg{transform:translate(0,0)}
 .psx-stage[data-tone="invert"] .psx-cta:hover{background:var(--psx-bg);color:var(--psx-fg)}
 .psx-cta:focus-visible,.psx-nav a:focus-visible,.psx-reset:focus-visible,.psx-more:focus-visible,.psx-gizmo svg:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 .psx-ticks{position:absolute;right:clamp(14px,2.4vw,38px);top:38%;height:32%;width:60px;z-index:4;font-family:var(--psx-mono);font-size:9px;letter-spacing:.08em;transition:color .35s ease;pointer-events:none}
@@ -1365,12 +1390,27 @@ export function PrismHeroScrollShowcase({
         </div>
 
         <header className="psx-header">
+          <p className="psx-status">
+            <i aria-hidden="true" />
+            Available <span aria-hidden="true">·</span> <b>Open for 2027</b>
+          </p>
           <nav className="psx-nav" aria-label="Primary">
             {nav.map((n) => (
-              <a key={n.label} href={n.href}>{n.label}</a>
+              <a key={n.label} href={n.href}>
+                <span className="psx-roll">
+                  <span>{n.label}</span>
+                  <span aria-hidden="true">{n.label}</span>
+                </span>
+              </a>
             ))}
           </nav>
-          <a className="psx-cta" href={ctaHref}>{cta}</a>
+          <a className="psx-cta" href={ctaHref}>
+            <span>{cta}</span>
+            <span className="psx-cta__mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            </span>
+          </a>
         </header>
 
         <div className="psx-ticks" aria-hidden="true">

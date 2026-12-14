@@ -326,6 +326,9 @@ export default function LanyardBadge({
     let iT = 0
     let iC = 0
     let strandRest = 1
+    // Where the ring rests when nothing is holding it: the tape's own length decides this, so the return
+    // after an elastic pull has a target instead of being left to the solver.
+    let restT = { x: 0, y: 0 }
     // The V straps are built once at a fixed rest length, and that is what pinned the drag: with the
     // tape taut the buckle could only travel the arc its own anchors allow, so the card answered a
     // sideways pull and refused a downward one. Holding the card pays the tape out instead - both legs
@@ -372,7 +375,7 @@ export default function LanyardBadge({
       // Hang the buckle so the whole card fits and there is frame left under it: a reserve of 28px put
       // the card's foot on the stage's floor, so the only direction the visitor could not pull it was
       // down. A fifth of the frame stays clear underneath, which is the room the drag uses.
-      const bY = Math.max(H * 0.16, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - Math.max(28, H * 0.13)))
+      const bY = Math.max(H * 0.16, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - Math.max(28, H * 0.22)))
 
       const aL = add(cx - spread, top, 0)
       iB = add(cx, bY, 1.4)
@@ -381,6 +384,7 @@ export default function LanyardBadge({
       const r = strand(aR, iB, N, 1.03)
       iT = add(cx, bY + lowLen, 0.8)
       const lo = strand(iB, iT, 3, 1)
+      restT = { x: cx, y: bY + lowLen }
       iC = add(cx, bY + lowLen + arm, 0.25)
       links.push([iT, iC, arm])
       left = l.ids
@@ -601,13 +605,26 @@ export default function LanyardBadge({
           T.py = T.y
           T.x += (drag.tx - T.x) * 0.35
           T.y += (drag.ty - T.y) * 0.35
-          const short = drag.ty - T.y
-          if (short > 0.5) {
-            const leg = strandRest * N
-            pay = Math.min(leg * 0.45, pay + short * 0.6)
-            const per = (leg + pay) / N
-            for (let j = 0; j < 2 * N; j++) links[j][2] = per
-          }
+          const owe = drag.ty - T.y
+          if (owe > 0.5) pay = Math.min(strandRest * N * 0.5, pay + owe * 0.7)
+        } else if (pay > 0.4) {
+          // Elastic, not slack: the tape only pays out while a hand is on it. Released, it pays back in
+          // and the card is eased home and damped - shortening the strap under a free node turns the
+          // constraint into velocity, and the first attempt threw the badge clean out of the frame before
+          // the swing came back.
+          pay *= 0.94
+          const T = pts[iT]
+          T.x += (restT.x - T.x) * 0.09
+          T.y += (restT.y - T.y) * 0.16
+          T.px = T.x - (T.x - T.px) * 0.35
+          T.py = T.y - (T.y - T.py) * 0.35
+        }
+        if (pay > 0.4) {
+          const per = (strandRest * N + pay) / N
+          for (let j = 0; j < 2 * N; j++) links[j][2] = per
+        } else if (pay !== 0) {
+          pay = 0
+          for (let j = 0; j < 2 * N; j++) links[j][2] = strandRest
         }
         const C = pts[iC]
         integrate(pts, STEP, GRAVITY, 0.992)
