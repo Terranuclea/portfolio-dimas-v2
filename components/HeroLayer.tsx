@@ -1,11 +1,23 @@
 "use client";
 
 import * as React from "react";
-import CipherReveal from "./CipherReveal";
+import GhostType from "./GhostType";
 import TechText from "./TechText";
 import LanyardBadge from "./ui/lanyard-badge";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio-dimas-v2";
+
+/** Every ending the headline writes itself, in the order requested. */
+const ROLES = [
+  "I'm an engineer",
+  "I'm a geologist",
+  "I'm a geophysicist",
+  "I'm a data analyst",
+  "I'm a planner",
+  "I'm a visioner",
+  "I'm a builder",
+  "I'm a dreamer",
+];
 
 /**
  * TechText settings carried over from the first site's hero: 900 weight, red accents, glyphs you can
@@ -61,12 +73,29 @@ export default function HeroLayer() {
         <div className="psx-hero__name">
           <TechText {...TECH} align="left" text="DIMAS" fontSize={210} intro="metrics" introDuration={1.5} />
         </div>
-        <CipherReveal
-          as="p"
-          className="psx-hero__catch"
-          text="Geophysics reads the rock — oil, gas and geothermal."
-          speed={26}
-        />
+        <div className="psx-hero__headline">
+          <GhostType
+            base="Hi, I'm Allen."
+            completions={ROLES}
+            align="left"
+            typeSpeed={45}
+            streamSpeed={70}
+            streamBy="word"
+            thinkDelay={600}
+            acceptDelay={1200}
+            holdDelay={1800}
+            clearStyle="select"
+            caret="bar"
+            hint
+            hintLabel="Tab"
+            sweep
+            loop
+            startOnView
+            pauseOnHover
+            clickToAccept
+          />
+        </div>
+        <p className="psx-hero__note">Geophysics reads the rock — oil, gas and geothermal.</p>
       </div>
 
       <div className="psx-hero__mid">
