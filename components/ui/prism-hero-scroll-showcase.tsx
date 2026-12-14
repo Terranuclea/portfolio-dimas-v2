@@ -841,6 +841,9 @@ export function PrismHeroScrollShowcase({
     /** Scroll position and pointer at the last drawn frame: the loop only renders when the picture
      *  can have changed. An idle page costs zero GPU and zero full-screen fragment work. */
     let pDrawn = -1
+    /** Scroll geometry, measured in `resize` so the frame loop never reads layout. */
+    let rootTop = 0
+    let span = 1
     let mxDrawn = 0
     let myDrawn = 0
 
@@ -859,6 +862,8 @@ export function PrismHeroScrollShowcase({
       const w = stage.clientWidth
       const h = stage.clientHeight
       if (!w || !h) return
+      rootTop = root.getBoundingClientRect().top + window.scrollY
+      span = Math.max(1, root.offsetHeight - h)
       // Full-screen post pass: on a four-core / 4GB machine, 1.75x raster is where the frame budget goes.
       const nav = navigator as Navigator & { deviceMemory?: number }
       const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4
@@ -1009,9 +1014,10 @@ export function PrismHeroScrollShowcase({
       if (L.heroWord !== drawnHero || L.portalWord !== drawnPortal) redrawWords()
       const fx = clamp01(L.distortion) * (reduce ? 0.12 : 1)
 
-      const rect = root.getBoundingClientRect()
-      const span = rect.height - stage.clientHeight
-      const pT = span > 0 ? clamp01(-rect.top / span) : 0
+      // No getBoundingClientRect here: reading layout at the top of a frame that then writes ~80 inline
+      // styles forced a synchronous re-layout every single frame (LayoutCount 41-70 per scrub). The
+      // scroll offset and the geometry measured in `resize` give the same progress with no flush.
+      const pT = span > 0 ? clamp01((window.scrollY - rootTop) / span) : 0
       pSmooth = reduce || first ? pT : pSmooth + (pT - pSmooth) * Math.min(1, dt * 6.5)
       if (Math.abs(pT - pSmooth) < 0.00002) pSmooth = pT
       const p = pSmooth
