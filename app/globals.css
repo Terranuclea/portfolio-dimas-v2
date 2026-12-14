@@ -1015,7 +1015,9 @@ html.user-cursor #credentials * { cursor: none !important; }
    10-glyph word only match at the box ratio of their widths (measured, not guessed: cap = width x
    0.189 for DIMAS, width x 0.096 for SYAILENDRA). 528 / 1042 both land on a 100px cap. */
 .psx-hero__name { width: min(36.7vw, 528px); }
-.psx-hero__name canvas { display: block; width: 100%; height: auto; max-height: 22vh; }
+/* TechText draws its ink 8% in from the box (its own left margin for align="left"), which put the
+   name 42px to the right of the eyebrow and the headline. One grid, one left edge: pull it back. */
+.psx-hero__name canvas { display: block; width: 100%; height: auto; max-height: 22vh; transform: translateX(-8%); }
 .psx-hero__catch {
   font-family: var(--display); font-weight: 700; font-size: clamp(15px, 1.35vw, 21px);
   line-height: 1.25; letter-spacing: -0.01em; color: var(--psx-fg, var(--ink)); max-width: 34ch;
@@ -1034,6 +1036,7 @@ html.user-cursor #credentials * { cursor: none !important; }
 }
 .ghost-type__line { display: block; }
 .ghost-type__line--role { display: flex; align-items: baseline; min-height: 1.1em; }
+.ghost-type__prefix { white-space: pre; }
 .ghost-type__ending { opacity: 0.34; white-space: pre; }
 .ghost-type__ending.is--solid { opacity: 1; }
 /* The sweep wipes the accent through the committed ending, then settles to ink: background-clip on
@@ -1118,7 +1121,10 @@ html.user-cursor #credentials * { cursor: none !important; }
   position: absolute; right: var(--edge); bottom: clamp(30px, 6vh, 64px);
   width: min(72.4vw, 1042px); display: flex; justify-content: flex-end;
 }
+/* The wrapper and the canvas both matched this rule, so the shift landed twice (+/-16%): shift the
+   canvas only, once. */
 .psx-hero__br > .tech-text, .psx-hero__br canvas { display: block; width: 100%; height: auto; max-height: 18vh; }
+.psx-hero__br canvas { transform: translateX(8%); }
 
 /* Narrow screens: the rack and the rail have no room beside the card, so the card keeps the stage
    and the two names hold the corners. */

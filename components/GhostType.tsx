@@ -32,6 +32,8 @@ type GhostTypeProps = {
   base?: string;
   /** The endings that keep being rewritten, in order. */
   completions: string[];
+  /** Static text that opens the role line and never re-types, e.g. "I'm ". */
+  linePrefix?: string;
   typeSpeed?: number;
   streamSpeed?: number;
   streamBy?: "word" | "char";
@@ -64,6 +66,7 @@ type GhostTypeProps = {
 export default function GhostType({
   base = "",
   completions,
+  linePrefix,
   typeSpeed = 45,
   streamSpeed = 70,
   streamBy = "word",
@@ -300,6 +303,7 @@ export default function GhostType({
         {shownBase}
       </span>
       <span className="ghost-type__line ghost-type__line--role" aria-hidden="true">
+        {linePrefix ? <span className="ghost-type__prefix">{linePrefix}</span> : null}
         <span className={solid ? "ghost-type__ending is--solid" : "ghost-type__ending"}>
           {solid ? (
             <span className={["ghost-type__sweep", sweepOn ? "is--on" : ""].filter(Boolean).join(" ")}>{shownEnding}</span>

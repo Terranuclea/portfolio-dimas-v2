@@ -7,16 +7,19 @@ import LanyardBadge from "./ui/lanyard-badge";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio-dimas-v2";
 
-/** Every ending the headline writes itself, in the order requested. */
+/**
+ * Only the role is rewritten: "I'm" is the line's static prefix, so the loop reads as one sentence
+ * changing agent rather than the whole sentence re-typing.
+ */
 const ROLES = [
-  "I'm an engineer",
-  "I'm a geologist",
-  "I'm a geophysicist",
-  "I'm a data analyst",
-  "I'm a planner",
-  "I'm a visioner",
-  "I'm a builder",
-  "I'm a dreamer",
+  "an engineer",
+  "a geologist",
+  "a geophysicist",
+  "a data analyst",
+  "a planner",
+  "a visioner",
+  "a builder",
+  "a dreamer",
 ];
 
 /**
@@ -80,6 +83,7 @@ export default function HeroLayer() {
         <div className="psx-hero__headline">
           <GhostType
             base="Hi, I'm Allen."
+            linePrefix="I'm "
             completions={ROLES}
             align="left"
             typeSpeed={45}
