@@ -1091,6 +1091,12 @@ export function PrismHeroScrollShowcase({
       const chromeOp = hasSlot.current ? 0 : carAlpha
       setOpacity(metaRef.current, chromeOp)
       setOpacity(moreRef.current, chromeOp * 0.9)
+      // Above 92% the wall is opaque, so the hero underneath (two TechText canvases, the lanyard
+      // physics, the self-writing headline) is work nobody can see. `content-visibility: hidden`
+      // skips its rendering until the wall starts to leave again - a whole beat of the heaviest
+      // subtree on the page, for free.
+      const wallCovers = hasSlot.current && carAlpha > 0.92 ? "1" : "0"
+      if (root.dataset.wall !== wallCovers) root.dataset.wall = wallCovers
       if (hasSlot.current && slotRef.current) {
         // The gallery owns the whole carousel beat. It does not pop in: the rail slides in from the
         // right as the beat opens and carries on out to the left as the statement wipes over it, so

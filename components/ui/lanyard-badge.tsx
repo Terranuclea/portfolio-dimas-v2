@@ -561,6 +561,23 @@ export default function LanyardBadge({
         steps++
         if (drag) {
           const T = pts[iT]
+          // Bound the card to what is actually on screen, not to the root's own box: on the story
+          // stage the root is wider than the viewport and offset inside it, so a card dragged to the
+          // root's edge has already left the page and the next thing that happens is a crop - the
+          // strap leaves the frame and the badge reads as torn off. The clamp goes on the pointer's
+          // target rather than on the position, so the spring never fights the hand.
+          const box = root.getBoundingClientRect()
+          const halfW = cw / 2 + 6
+          const loX = -box.left + halfW
+          const hiX = window.innerWidth - box.left - halfW
+          drag.tx = Math.min(Math.max(drag.tx, Math.min(loX, hiX)), Math.max(loX, hiX))
+          // Whole card, both axes: half a badge hanging off the bottom edge is the same defect as a
+          // strap leaving the side.
+          const loY = -box.top + 4
+          // The anchor is the clip, which sits above the card's top edge, and a card mid-swing carries a
+          // little rotation: the margin covers both, so the clamp holds the whole badge on screen.
+          const hiY = window.innerHeight - box.top - ch - 48
+          drag.ty = Math.min(Math.max(drag.ty, Math.min(loY, hiY)), Math.max(loY, hiY))
           T.px = T.x
           T.py = T.y
           T.x += (drag.tx - T.x) * 0.35

@@ -55,13 +55,15 @@ const TECH = {
   guides: false,
   // Either the sweep or the pointer can hollow a glyph, not both: with the sweep running the hover
   // reads as "nothing happened".
-  sweep: false,
+  // The travelling outline is the texture at rest - it is what makes this read as a live wordmark
+  // rather than a heading - and the hover still hollows its own glyph through reveal: "letter".
+  sweep: true,
   speed: 0.9,
 };
 
 /**
- * The hero beat's content, laid out *around* the object instead of behind it: DIMAS in the top-left
- * corner, SYAILENDRA in the bottom-right, the lanyard dead centre. This component is passed to the
+ * The hero beat's content: DIMAS across the top, SYAILENDRA across the bottom, the meta copy low on
+ * the left, and the lanyard dead centre in front of all of it. This component is passed to the
  * prism story as `heroSlot`, which keeps the story's own stage, theme and beat timings intact — only
  * the WebGL prism object itself is gone.
  *
@@ -72,14 +74,18 @@ const TECH = {
 export default function HeroLayer() {
   return (
     <>
+      {/* The type leads: one full-width slab at the top, one at the bottom, and the badge hangs
+          straight through both. TechText fits a word to its box, so a full-measure box is what turns
+          the caps into 30% and 15% of the stage height. */}
+      <div className="psx-hero__name">
+        <TechText {...TECH} align="left" color="#b8353f" text="DIMAS" fontSize={460} intro="metrics" introDuration={1.5} />
+      </div>
+
       <div className="psx-hero__tl">
         <p className="psx-hero__eyebrow">
           <span>Geophysical Engineering</span>
           <span>UPN Veteran Yogyakarta</span>
         </p>
-        <div className="psx-hero__name">
-          <TechText {...TECH} align="left" text="DIMAS" fontSize={210} intro="metrics" introDuration={1.5} />
-        </div>
         <div className="psx-hero__headline">
           <GhostType
             base="Hi, I'm Allen."
@@ -152,7 +158,7 @@ export default function HeroLayer() {
       </div>
 
       <div className="psx-hero__br">
-        <TechText {...TECH} align="right" labels={false} text="SYAILENDRA" fontSize={150} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} align="right" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );
