@@ -1081,9 +1081,18 @@ html.user-cursor #credentials * { cursor: none !important; }
 @media (max-width: 760px) {
   .ghost-type { font-size: clamp(20px, 6.4vw, 28px); }
   .psx-hero__headline { max-width: 100%; }
-  /* The hanging strap crosses this column on a phone. It sits behind the copy, but grey on yellow
-     loses contrast, so the text carries a soft paper halo instead of a solid block. */
+  /* No Tab key on a phone: the hint is noise there, tap-to-accept still works. */
+  .ghost-type__hint { display: none; }
   .psx-hero__eyebrow, .psx-hero__note, .ghost-type { text-shadow: 0 0 7px rgba(232, 219, 214, 0.95), 0 0 14px rgba(232, 219, 214, 0.8); }
+  /* Phone only: the hanging strap runs straight through the copy column and grey-on-yellow stops
+     being readable. A paper note over the scene is cheaper than moving the badge or the strap, and
+     the strand still enters from the top edge above it. */
+  .psx-hero__tl {
+    background: rgba(242, 238, 232, 0.88);
+    backdrop-filter: blur(3px);
+    border-radius: 10px;
+    padding: 12px 14px 14px;
+  }
 }
 
 /* The badge hangs from the page, not from a cut rope: the root is the whole stage, so the two
