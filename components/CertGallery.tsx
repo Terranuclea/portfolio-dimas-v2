@@ -48,8 +48,9 @@ export default function CertGallery({
     <PictureRailGallery
       className="rlg"
       items={items}
-      eyebrow="Credentials · hang the wall"
-      caption="Nine certificates, one rail. Scroll to travel."
+      // Both strings are gone: the caption is the first thing the stage's bottom edge slices on a short
+      // window, and the eyebrow restated the section.
+
       active={index}
       onActiveChange={(next) => {
         if (typeof next === "number") onPick(next);
@@ -58,7 +59,7 @@ export default function CertGallery({
       forceCarousel
       // The rail is only handed to the visitor during its own beat of the story.
       openable={enter}
-      scale={3}
+      scale={2.4}
       nudge={nudge}
       // Nine frames the size of a poster: 1x raster and no per-frame blurred contact shadow. The
       // lift is a moment of tilt, not a reason to repaint the whole wall twice over.

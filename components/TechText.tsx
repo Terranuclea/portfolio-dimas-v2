@@ -299,7 +299,11 @@ export default function TechText({
           char,
           x: gx,
           box: {
-            x1: gx - own.actualBoundingBoxLeft,
+            // `actualBoundingBoxLeft` is signed (negative when the ink starts right of the pen, which is
+            // every letter here). Subtracting it flipped the sign and pushed each glyph's hit box - and
+            // the sprite cut from that box - a couple of bearings to the right, so the letter the pointer
+            // sat on was not always the letter that answered.
+            x1: gx + own.actualBoundingBoxLeft,
             y1: baseline - own.actualBoundingBoxAscent,
             x2: gx + own.actualBoundingBoxRight,
             y2: baseline + own.actualBoundingBoxDescent,
@@ -756,8 +760,14 @@ export default function TechText({
       let moving = false;
       glyphs.forEach((glyph, i) => {
         if (i === dragging) {
-          glyph.offset.x = approach(glyph.offset.x, pointer.x - grab.x, dt, 0.03);
-          glyph.offset.y = approach(glyph.offset.y, pointer.y - grab.y, dt, 0.03);
+          // Keep the held glyph inside the canvas: the box is only a little taller than the cap, so a
+          // drag past its edge used to slice the letter in half. The clamp is on the target, so the
+          // spring still carries the glyph and it stops at the edge instead of being cut off.
+          const clampTo = (value, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(Math.max(value, lo), hi));
+          const tx = clampTo(pointer.x - grab.x, 3 - glyph.box.x1, width - 3 - glyph.box.x2);
+          const ty = clampTo(pointer.y - grab.y, 3 - glyph.box.y1, height - 3 - glyph.box.y2);
+          glyph.offset.x = approach(glyph.offset.x, tx, dt, 0.03);
+          glyph.offset.y = approach(glyph.offset.y, ty, dt, 0.03);
           glyph.velocity.x = 0;
           glyph.velocity.y = 0;
           moving = true;
@@ -792,7 +802,17 @@ export default function TechText({
         });
       }
 
-      const focus = introducing ? typing : dragging >= 0 ? dragging : active ? glyphAt(lens.x, lens.y) : -1;
+      // The focus is the glyph under the pointer, never the one under the lens: the lens is the light
+      // that sweeps across the word and it eases at ~0.4% a frame, so aiming with it meant the letter
+      // that answered was always the one before the one the visitor pointed at - "I hovered the A and
+      // it selected the Y". The lens stays as the sweep; only the hit test moved to the pointer.
+      const focus = introducing
+        ? typing
+        : dragging >= 0
+          ? dragging
+          : active
+            ? glyphAt(pointer.inside ? pointer.x : lens.x, pointer.inside ? pointer.y : lens.y)
+            : -1;
       if (focus >= 0 && s.selection) {
         const glyph = glyphs[focus];
         const bx1 = glyph.box.x1 + glyph.offset.x - 6;
@@ -805,7 +825,9 @@ export default function TechText({
           frame.x2 = bx2;
           frame.y2 = by2;
         }
-        const glide = focus === dragging ? 0.02 : 0.08;
+        // The frame glides letter to letter, but at 0.08 it was still a whole letter behind when the
+        // pointer settled, which reads as "I hovered the A and it selected the Y".
+        const glide = focus === dragging ? 0.04 : 0.34;
         frame.x1 = approach(frame.x1, bx1, dt, glide);
         frame.y1 = approach(frame.y1, by1, dt, glide);
         frame.x2 = approach(frame.x2, bx2, dt, glide);

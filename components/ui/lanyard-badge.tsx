@@ -326,6 +326,13 @@ export default function LanyardBadge({
     let iT = 0
     let iC = 0
     let strandRest = 1
+    // The V straps are built once at a fixed rest length, and that is what pinned the drag: with the
+    // tape taut the buckle could only travel the arc its own anchors allow, so the card answered a
+    // sideways pull and refused a downward one. Holding the card pays the tape out instead - both legs
+    // lengthen by the drop the pointer is asking for - so the lanyard can be hauled down the frame the
+    // way it can be hauled across it. The extra length stays on release, because a card that snapped
+    // back up would undo the placement the visitor just made.
+    let pay = 0
     let dpr = 1
     let W = 1
     let H = 1
@@ -362,8 +369,10 @@ export default function LanyardBadge({
       const cx = W / 2
       const spread = Math.min(W * 0.16, cw * 0.55)
       const top = -sw * 2
-      // hang the buckle so the whole card fits, but never above a sixth of the frame
-      const bY = Math.max(H * 0.16, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - 28))
+      // Hang the buckle so the whole card fits and there is frame left under it: a reserve of 28px put
+      // the card's foot on the stage's floor, so the only direction the visitor could not pull it was
+      // down. A fifth of the frame stays clear underneath, which is the room the drag uses.
+      const bY = Math.max(H * 0.16, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - Math.max(28, H * 0.13)))
 
       const aL = add(cx - spread, top, 0)
       iB = add(cx, bY, 1.4)
@@ -585,12 +594,20 @@ export default function LanyardBadge({
           // Vertical bound is the root's own height (it is the element that clips); the tilt is handled
           // where the box is measured exactly, in `place()`.
           const loY = 4
-          const hiY = H - (ch + ringR + clipH) - 4
+          // Room for the card's own drop shadow, or the card is whole while its shadow is sliced.
+          const hiY = H - (ch + ringR + clipH) - 44
           drag.ty = Math.min(Math.max(drag.ty, Math.min(loY, hiY)), Math.max(loY, hiY))
           T.px = T.x
           T.py = T.y
           T.x += (drag.tx - T.x) * 0.35
           T.y += (drag.ty - T.y) * 0.35
+          const short = drag.ty - T.y
+          if (short > 0.5) {
+            const leg = strandRest * N
+            pay = Math.min(leg * 0.45, pay + short * 0.6)
+            const per = (leg + pay) / N
+            for (let j = 0; j < 2 * N; j++) links[j][2] = per
+          }
         }
         const C = pts[iC]
         integrate(pts, STEP, GRAVITY, 0.992)

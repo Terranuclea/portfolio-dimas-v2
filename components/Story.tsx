@@ -42,7 +42,16 @@ export default function Story({ certs }: { certs: GalleryCert[] }) {
       portalWord="GEOPHYSICS"
       projects={[]}
       heroSlot={<HeroLayer />}
-      gallerySlot={<CertGallery certs={certs} index={index} onPick={picked} enter={wallOn} />}
+      gallerySlot={
+        <div className="psx-wall">
+          {/* The wall's beat gets the same treatment as the sections around it: one oversized word,
+              tone on tone, full bleed and strictly behind the rail. */}
+          <span className="psx-wall__word" aria-hidden="true">
+            Certification &amp; Licenses
+          </span>
+          <CertGallery certs={certs} index={index} onPick={picked} enter={wallOn} />
+        </div>
+      }
       galleryCount={certs.length}
       onGalleryIndex={driven}
       onGalleryEnter={setWallOn}
