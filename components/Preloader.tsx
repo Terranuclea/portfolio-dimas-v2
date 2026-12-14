@@ -14,11 +14,17 @@ const LAST_VISIBLE_FRAME = 188;
 // Ink bounds of the bar in the export's coordinate space.
 const FRAME = "20 20 640 80";
 
+// A loader that lies is worse than no loader: cap how long the page waits on a slow network, and
+// keep the curtain up long enough that the bar is not a blink.
+const ASSET_BUDGET_MS = 4200;
+const FLOOR_MS = 900;
+
 /**
  * The search bar, still the first thing on the page, and now nothing else: one bar, no corner meta,
- * no guide lines. The drawing searches the record, then the page opens out of it — a circle grows
- * from the bar and the story is inside the circle. The event `dsa:ready` tells the hero that the
- * curtain is going, so the two movements land as one.
+ * no guide lines. It is also a real loader: the curtain does not open until the browser has decoded
+ * every image the page has already put in the document (the nine certificate prints, the portrait)
+ * and the fonts are ready. The event `dsa:ready` tells the hero that the curtain is going, so the
+ * two movements land as one.
  */
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -58,6 +64,8 @@ export default function Preloader() {
     let exitTl: gsap.core.Timeline | null = null;
     // goToAndStop re-fires enterFrame, so this has to be set before the call.
     let held = false;
+    const started = performance.now();
+    let assetsDone = false;
 
     const reveal = () => {
       if (exitingRef.current) return;
@@ -85,13 +93,39 @@ export default function Preloader() {
         .to(stage, { opacity: 0, duration: 0.42, ease: "power2.in" }, 0.24);
     };
 
+    const openWhenReady = () => {
+      // The bar has done its search AND the page has its pixels: only then does the curtain go.
+      if (!held || !assetsDone || exitingRef.current) return;
+      const wait = Math.max(0, FLOOR_MS - (performance.now() - started));
+      window.setTimeout(reveal, wait + 90);
+    };
+
     const ctx = gsap.context(() => {
       gsap.from(stage, { scale: 0.92, opacity: 0, duration: 0.55, ease: "power2.out" });
     }, root);
 
+    // Assets already in the document are the ones the visitor would otherwise meet half-drawn
+    // during the first scroll: decode them now, while the curtain is still down. The budget keeps a
+    // slow phone from staring at a loader that never ends.
+    const assets = Promise.all([
+      document.fonts?.ready ?? Promise.resolve(),
+      ...Array.from(document.images).map((img) =>
+        typeof img.decode === "function" ? img.decode().catch(() => undefined) : Promise.resolve(undefined)
+      ),
+    ]);
+    Promise.race([
+      assets,
+      new Promise((resolve) => window.setTimeout(resolve, ASSET_BUDGET_MS)),
+    ]).then(() => {
+      assetsDone = true;
+      openWhenReady();
+    });
+
     // The drawing sits at 20,20..660,100 inside the export's 640x80 frame, so
     // the right and bottom of the bar were being sliced off. Re-point the
     // viewBox at the artwork instead of resizing the artwork to the frame.
+    // It runs on load and on resize only: patching the SVG on every animation
+    // frame was what made the bar stutter.
     const fitFrame = () => {
       const svg = holder.querySelector("svg");
       if (!svg) return;
@@ -120,11 +154,10 @@ export default function Preloader() {
       window.addEventListener("resize", fitFrame);
       anim.addEventListener("enterFrame", () => {
         if (!anim) return;
-        fitFrame();
         if (!held && anim.currentFrame >= LAST_VISIBLE_FRAME) {
           held = true;
           anim.goToAndStop(LAST_VISIBLE_FRAME, true);
-          window.setTimeout(reveal, 130);
+          openWhenReady();
         }
       });
       anim.addEventListener("data_failed", () => window.setTimeout(reveal, 500));
@@ -134,7 +167,7 @@ export default function Preloader() {
 
     const guard = window.setTimeout(() => {
       if (!doneRef.current) reveal();
-    }, 6000);
+    }, ASSET_BUDGET_MS + 1600);
 
     const onVisibility = () => {
       if (document.hidden && !doneRef.current) reveal();

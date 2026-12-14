@@ -296,7 +296,12 @@ const CSS = `
 .psx{--psx-bg:var(--color-background,#07080b);--psx-fg:var(--color-foreground,#fafafa);--psx-muted:var(--color-muted-foreground,#9a9da3);--psx-pri:var(--color-primary,#2a5bff);--psx-pri-fg:var(--color-primary-foreground,#ffffff);position:relative;width:100%;background:var(--psx-bg);color:var(--psx-fg);font-family:var(--psx-font);-webkit-font-smoothing:antialiased}
 .psx *{box-sizing:border-box}
 .psx-stage{position:sticky;top:0;height:100vh;height:100dvh;width:100%;overflow:hidden;background:var(--psx-bg)}
-.psx-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.psx-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0}
+/* Paint the paper: the WebGL backdrop is only worth its cost once real 3D is on screen (the
+   portal and the service panels), so the hero and the credential wall scroll over this instead
+   of over a full-screen fragment shader. It is a compositor-only layer: the only thing that
+   changes per frame is one transform. */
+.psx-bg{position:absolute;inset:-14%;z-index:0;pointer-events:none;will-change:transform;background-color:#e8dbd6;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='312' height='312'><g fill='none' stroke-width='1'><g stroke='%23b8353f' opacity='0.34'><path d='M-7 0H7M0 -7V7'/></g><g stroke='%230e6f78' opacity='0.26' transform='translate%281.2%2C1.2%29'><path d='M-7 0H7M0 -7V7'/></g></g></svg>"),radial-gradient(58% 46% at 52% 54%,rgba(246,238,233,0.92),rgba(246,238,233,0) 72%),repeating-linear-gradient(0deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px),repeating-linear-gradient(90deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px);background-size:312px 312px,auto 100%,104px 104px,104px 104px;background-position:0 0}
 .psx-probe{position:absolute;width:0;height:0;visibility:hidden;pointer-events:none}
 .psx-sheet{position:absolute;inset:0;background:var(--psx-fg);color:var(--psx-bg);transform:translate3d(0,100%,0);visibility:hidden;will-change:transform,clip-path;overflow:hidden}
 .psx-sheet::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,color-mix(in srgb,var(--psx-bg) 22%,transparent) 1px,transparent 1.5px);background-size:120px 120px;background-position:60px 60px}
@@ -538,6 +543,7 @@ export function PrismHeroScrollShowcase({
   // The gallery is DOM, not WebGL: the story only tells it where it is. Refs keep the render loop
   // off the React state path (a state write per frame would thrash the tree).
   const heroDomRef = React.useRef<HTMLDivElement>(null)
+  const bgRef = React.useRef<HTMLDivElement>(null)
   const slotRef = React.useRef<HTMLDivElement>(null)
   const hasSlot = React.useRef(!!gallerySlot)
   hasSlot.current = !!gallerySlot
@@ -832,6 +838,11 @@ export function PrismHeroScrollShowcase({
     let first = true
     /** Frame counter for the half-rate backdrop draw while the credentials wall is up. */
     let flip = 0
+    /** Scroll position and pointer at the last drawn frame: the loop only renders when the picture
+     *  can have changed. An idle page costs zero GPU and zero full-screen fragment work. */
+    let pDrawn = -1
+    let mxDrawn = 0
+    let myDrawn = 0
 
     readTheme()
     redrawWords()
@@ -850,7 +861,7 @@ export function PrismHeroScrollShowcase({
       // Full-screen post pass: on a four-core / 4GB machine, 1.75x raster is where the frame budget goes.
       const nav = navigator as Navigator & { deviceMemory?: number }
       const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4
-      const dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 1.75)
+      const dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.1 : 1.5)
       renderer.setPixelRatio(dpr)
       renderer.setSize(w, h, false)
       const bw = Math.floor(w * dpr)
@@ -993,7 +1004,7 @@ export function PrismHeroScrollShowcase({
 
       // Hero
       const heroT = seg(p, 0, 0.13)
-      const heroOut = smooth(seg(p, 0.09, 0.17))
+      const heroOut = smooth(seg(p, 0.055, 0.115))
       hero.mat.uniforms.uOpacity.value = 1 - heroOut
       hero.mesh.position.z = -1.2 - heroOut * 3.5
       heroGroup.visible = false
@@ -1008,7 +1019,9 @@ export function PrismHeroScrollShowcase({
       const pf = prismGroup.userData.fit as number
       prismGroup.position.set(lerp(0, -0.8, heroOut), lerp(-0.1, 0.35, heroOut), lerp(1.2, -2.6, heroOut))
       prismGroup.scale.setScalar(lerp(1, 0.78, heroOut) * pf)
-      const prismOn = p < 0.575
+      // The 3D prism object is switched off, so there is nothing for the reflection pre-pass to
+      // reflect and nothing to rotate: the gizmo stays dark and the GPU keeps only the backdrop.
+      const prismOn = false
       if (resetting) {
         userQ.slerp(identQ, 0.12)
         if (userQ.angleTo(identQ) < 0.002) { userQ.identity(); resetting = false; announce() }
@@ -1019,8 +1032,8 @@ export function PrismHeroScrollShowcase({
       if (prismOn) drawGizmo(prism.quaternion)
 
       // Carousel
-      const carIn = outCubic(seg(p, 0.1, 0.18))
-      const carOut = seg(p, 0.455, 0.52)
+      const carIn = outCubic(seg(p, 0.1, 0.15))
+      const carOut = seg(p, 0.46, 0.52)
       const carAlpha = carIn * (1 - carOut)
       const idx = Math.min(N - 1, Math.max(0, Math.round(seg(p, 0.18, 0.455) * (N - 1))))
       const prev = carPos
@@ -1060,7 +1073,11 @@ export function PrismHeroScrollShowcase({
         }
         const n = galleryN.current
         if (n > 1) {
-          const gi = Math.min(n - 1, Math.round(seg(p, 0.135, 0.5) * (n - 1)))
+          // Index 0 opens after the rail has finished sliding in (carIn ends at 0.15, the rail's own
+          // arrival brush settles a beat later) and index n-1 is reached at 0.43, so nine prints have
+          // the whole 0.17..0.46 window between them and the last one is still held while the rail is
+          // opaque: nothing is only ever seen mid-transition and nothing is skipped by the wipe.
+          const gi = Math.min(n - 1, Math.round(seg(p, 0.17, 0.43) * (n - 1)))
           if (gi !== galleryShown.current) {
             galleryShown.current = gi
             galleryCb.current?.(gi)
@@ -1199,23 +1216,41 @@ export function PrismHeroScrollShowcase({
       const sec = p < 0.12 ? 0 : p < 0.5 ? 1 : p < 0.67 ? 2 : p < 0.79 ? 3 : 4
       if (sec !== sectionIdx) { sectionIdx = sec; setSection(sec) }
 
+      // The painted backdrop: one transform per frame, on the compositor. The canvas fades in only
+      // where the 3D content begins (the inverted wipe covers the handover).
+      const glOn = smooth(seg(p, 0.53, 0.6))
+      if (canvas.style.opacity === "" || Math.abs(Number(canvas.dataset.op || 0) - glOn) > 0.004) {
+        canvas.dataset.op = glOn.toFixed(3)
+        canvas.style.opacity = glOn.toFixed(3)
+      }
+      if (bgRef.current) {
+        bgRef.current.style.transform = `translate3d(${(mxS * 12).toFixed(1)}px,${(p * 96 + myS * 12 - 48).toFixed(1)}px,0)`
+      }
+
       // Render. A wall of nine framed photos is on top of the canvas for the whole gallery beat, so
       // the refractive pre-pass is dropped there (nothing refracts it) and the backdrop only draws
       // every other frame - half the GPU for a beat the visitor is looking past, not at.
-      const wallUp = hasSlot.current && carAlpha > 0.85
+      // While the credential wall covers the stage there is nothing of the backdrop to look at, so
+      // the canvas keeps its last frame: no render, no upload, no chance of a blank frame under the
+      // rail while the visitor scrolls through nine prints.
+      const wallUp = hasSlot.current && carAlpha > 0.6
       flip++
-      const drawFrame = !wallUp || flip % 2 === 0
+      // The scene still has visible work in the last two beats (portal plane, service screens), and
+      // all of it is driven by scroll, not by the clock. When the scroll is idle the picture is the
+      // same frame it was, so it is not drawn again: the loop keeps updating the DOM and the beat
+      // state for free, and the GPU sleeps.
+      const settling =
+        !(bu.uBg.value as THREE.Color).equals(targetBg) ||
+        Math.abs((bu.uLit.value as number) - lit) > 0.002 ||
+        Math.abs((bu.uGrid.value as number) - grid) > 0.002
+      const movedScene =
+        Math.abs(pT - pDrawn) > 0.00012 ||
+        Math.abs(mxS - mxDrawn) > 0.0008 ||
+        Math.abs(myS - myDrawn) > 0.0008
+      const drawFrame = !wallUp && glOn > 0.02 && (first || movedScene || settling)
+      if (drawFrame) { pDrawn = pT; mxDrawn = mxS; myDrawn = myS }
       if (drawFrame) {
         prism.visible = false
-        if (prismOn && !wallUp) {
-          const cv = carousel.visible
-          carousel.visible = false
-          renderer.setRenderTarget(rtBack)
-          renderer.render(scene, camera)
-          carousel.visible = cv
-          prismMat.uniforms.tBack.value = rtBack.texture
-          prism.visible = true
-        }
         renderer.setRenderTarget(rtMain)
         renderer.render(scene, camera)
         renderer.setRenderTarget(null)
@@ -1255,6 +1290,7 @@ export function PrismHeroScrollShowcase({
     <section ref={rootRef} className={className ? `psx ${className}` : "psx"} style={style} aria-label={`${brand} showcase`} data-arrive={arrived ? "1" : "0"}>
       <style>{CSS}</style>
       <div ref={stageRef} className="psx-stage" data-tone="normal">
+        <div ref={bgRef} className="psx-bg" aria-hidden="true" />
         <canvas ref={canvasRef} className="psx-canvas" aria-hidden="true" />
 
         {heroSlot ? (

@@ -4,23 +4,24 @@ import * as React from "react";
 import CipherReveal from "./CipherReveal";
 import TechText from "./TechText";
 import LanyardBadge from "./ui/lanyard-badge";
-import LoopingLogos, { type LogoLoopItem } from "./ui/looping-logos";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio-dimas-v2";
 
 /**
- * TechText settings copied from the first site's hero, so the wordmark keeps the drafting
- * behaviour that build already shipped: 900 weight, red accents, dashed metric callouts that draw
- * themselves in, glyphs you can nudge.
+ * TechText settings carried over from the first site's hero: 900 weight, red accents, glyphs you can
+ * nudge, and the pointer sweep. `reach` is wider than the canvas so every letter is filled on the
+ * first paint — a wordmark that only fills where the cursor happens to sit reads as a half-drawn
+ * placeholder — while `reveal: "letter"` keeps the hover: the glyph under the pointer turns into its
+ * own outline, which is the interaction, not the resting state. The selection frame, its handles and
+ * the size chip are editor furniture, so they stay off.
  */
 const TECH = {
   fontWeight: 900,
-  letterSpacing: -0.05,
+  letterSpacing: -0.045,
   align: "center" as const,
   accentColor: "#b8353f",
   color: "#14110f",
-  // Only the "letter" mode hollows out the glyph under the pointer; solid keeps every letter filled.
-  reveal: "solid" as const,
+  reveal: "letter" as const,
   reach: 2600,
   softness: 0.9,
   dashLength: 3,
@@ -38,41 +39,14 @@ const TECH = {
 };
 
 /**
- * The stack, in the order he actually meets it: geoscience tooling first, then the AI and data layer,
- * then build and deploy. Logos are the official Simple Icons marks (public/logos). Only tools named
- * in the profile, the certifications or the repository are listed.
- */
-const STACK: LogoLoopItem[] = [
-  { label: "Python", src: `${BASE}/logos/python.svg` },
-  { label: "NumPy", src: `${BASE}/logos/numpy.svg` },
-  { label: "pandas", src: `${BASE}/logos/pandas.svg` },
-  { label: "SciPy", src: `${BASE}/logos/scipy.svg` },
-  { label: "scikit-learn", src: `${BASE}/logos/scikitlearn.svg` },
-  { label: "MATLAB (MathWorks)", src: `${BASE}/logos/mathworks.svg` },
-  { label: "Jupyter", src: `${BASE}/logos/jupyter.svg` },
-  { label: "QGIS", src: `${BASE}/logos/qgis.svg` },
-  { label: "Leaflet / OSM", src: `${BASE}/logos/leaflet.svg` },
-  { label: "PostgreSQL", src: `${BASE}/logos/postgresql.svg` },
-  { label: "MongoDB", src: `${BASE}/logos/mongodb.svg` },
-  { label: "Git + GitHub", src: `${BASE}/logos/git.svg` },
-  { label: "Docker", src: `${BASE}/logos/docker.svg` },
-  { label: "Linux", src: `${BASE}/logos/linux.svg` },
-  { label: "C++ / Arduino", src: `${BASE}/logos/cplusplus.svg` },
-  { label: "Three.js", src: `${BASE}/logos/threedotjs.svg` },
-  { label: "React / Next.js", src: `${BASE}/logos/react.svg` },
-  { label: "TypeScript", src: `${BASE}/logos/typescript.svg` },
-  { label: "LangChain", src: `${BASE}/logos/langchain.svg` },
-  { label: "Anthropic / MCP", src: `${BASE}/logos/anthropic.svg` },
-  { label: "Google Cloud", src: `${BASE}/logos/googlecloud.svg` },
-  { label: "Vercel", src: `${BASE}/logos/vercel.svg` },
-];
-
-/**
- * The hero beat's content, laid out *around* the object instead of behind it: the name split to the
- * two corners of the stage (DIMAS left, SYAILENDRA AZIS right), the copy under it, the stack rack in
- * the lower left, and the lanyard dead centre. This component is passed to the prism story as
- * `heroSlot`, which keeps the story's own stage, theme and beat timings intact — only the WebGL
- * prism object is gone.
+ * The hero beat's content, laid out *around* the object instead of behind it: DIMAS in the top-left
+ * corner, SYAILENDRA in the bottom-right, the lanyard dead centre. This component is passed to the
+ * prism story as `heroSlot`, which keeps the story's own stage, theme and beat timings intact — only
+ * the WebGL prism object itself is gone.
+ *
+ * The lanyard root fills the whole stage (see globals.css, `.psx-hero__mid > *`): its two strands are
+ * anchored above the top edge on purpose, so they leave the frame through the top of the screen and
+ * the badge hangs from the page itself instead of floating from a cut rope.
  */
 export default function HeroLayer() {
   return (
@@ -83,7 +57,7 @@ export default function HeroLayer() {
           <span>UPN Veteran Yogyakarta</span>
         </p>
         <div className="psx-hero__name">
-          <TechText {...TECH} align="left" text="DIMAS" fontSize={190} intro="metrics" introDuration={1.5} />
+          <TechText {...TECH} align="left" text="DIMAS" fontSize={210} intro="metrics" introDuration={1.5} />
         </div>
         <CipherReveal
           as="p"
@@ -95,7 +69,6 @@ export default function HeroLayer() {
 
       <div className="psx-hero__mid">
         <LanyardBadge
-          height="clamp(420px, 64vh, 720px)"
           cardWidth={262}
           strapColor="#f4c518"
           inkColor="#14110f"
@@ -104,7 +77,7 @@ export default function HeroLayer() {
           front={
             <div className="badge-front">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${BASE}/img/portrait-480.jpg`} alt="Dimas Syailendra Azis" />
+              <img src={`${BASE}/img/portrait-480.jpg`} alt="Dimas Syailendra Azis" draggable={false} decoding="async" />
               <div className="badge-front__band">
                 <span>Dimas Syailendra Azis</span>
                 <span>GEOPHYSICAL · 2026</span>
@@ -140,13 +113,8 @@ export default function HeroLayer() {
         />
       </div>
 
-      <div className="psx-hero__bl">
-        <p className="psx-hero__label">Stack in use</p>
-        <LoopingLogos items={STACK} rowHeight={62} hold={1.5} />
-      </div>
-
       <div className="psx-hero__br">
-        <TechText {...TECH} align="right" labels={false} text="SYAILENDRA AZIS" fontSize={96} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} align="right" labels={false} text="SYAILENDRA" fontSize={150} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );
