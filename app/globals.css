@@ -1033,7 +1033,7 @@ html.user-cursor #credentials * { cursor: none !important; }
 @media (max-width: 760px) {
   .psx-hero__tl { width: calc(100% - var(--edge) * 2); top: clamp(58px, 9vh, 96px); }
   .psx-hero__name canvas { max-height: 13vh; }
-  .psx-hero__eyebrow { font-size: 9px; letter-spacing: 0.15em; gap: 2px 10px; }
+  .psx-hero__eyebrow { font-size: 10px; letter-spacing: 0.13em; color: var(--ink-soft); gap: 2px 10px; }
   .psx-hero__eyebrow span + span::before { margin-right: 10px; }
   /* The strands come from the top edge and would cross the name and the caption on a phone, so the
      copy is lifted above the tape instead: the letters stay readable and the tape reads as depth. */
