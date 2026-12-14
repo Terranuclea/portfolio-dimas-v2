@@ -44,11 +44,15 @@ const TECH = {
   specks: 12,
   selection: false,
   labels: true,
-  draggable: true,
+  // Dragging a glyph walks it out of its own canvas, which crops the word and leaves a dashed
+  // ghost behind: the pointer is the interaction, not a drag handle.
+  draggable: false,
   bounce: 0.42,
   clickKick: true,
   guides: false,
-  sweep: true,
+  // Either the sweep or the pointer can hollow a glyph, not both: with the sweep running the hover
+  // reads as "nothing happened".
+  sweep: false,
   speed: 0.9,
 };
 
@@ -95,7 +99,6 @@ export default function HeroLayer() {
             clickToAccept
           />
         </div>
-        <p className="psx-hero__note">Geophysics reads the rock — oil, gas and geothermal.</p>
       </div>
 
       <div className="psx-hero__mid">

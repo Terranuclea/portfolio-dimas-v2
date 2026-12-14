@@ -1011,7 +1011,10 @@ html.user-cursor #credentials * { cursor: none !important; }
   color: var(--psx-fg, var(--ink)); opacity: 0.62;
 }
 .psx-hero__eyebrow span + span::before { content: "·"; margin-right: 14px; }
-.psx-hero__name { width: 100%; }
+/* Both names share one cap height. TechText fits the word to its box width, so a 5-glyph and a
+   10-glyph word only match at the box ratio of their widths (measured, not guessed: cap = width x
+   0.189 for DIMAS, width x 0.096 for SYAILENDRA). 528 / 1042 both land on a 100px cap. */
+.psx-hero__name { width: min(36.7vw, 528px); }
 .psx-hero__name canvas { display: block; width: 100%; height: auto; max-height: 22vh; }
 .psx-hero__catch {
   font-family: var(--display); font-weight: 700; font-size: clamp(15px, 1.35vw, 21px);
@@ -1074,16 +1077,17 @@ html.user-cursor #credentials * { cursor: none !important; }
 
 /* The headline is the one part of the copy that answers a click (accept the suggestion). */
 .psx-hero__headline { pointer-events: auto; max-width: 26ch; }
-.psx-hero__note {
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink-soft); max-width: 40ch; margin: 14px 0 0;
-}
 @media (max-width: 760px) {
   .ghost-type { font-size: clamp(20px, 6.4vw, 28px); }
   .psx-hero__headline { max-width: 100%; }
   /* No Tab key on a phone: the hint is noise there, tap-to-accept still works. */
   .ghost-type__hint { display: none; }
-  .psx-hero__eyebrow, .psx-hero__note, .ghost-type { text-shadow: 0 0 7px rgba(232, 219, 214, 0.95), 0 0 14px rgba(232, 219, 214, 0.8); }
+  .psx-hero__eyebrow, .ghost-type { text-shadow: 0 0 7px rgba(232, 219, 214, 0.95), 0 0 14px rgba(232, 219, 214, 0.8); }
+  /* A phone cannot set a 10-glyph word at the cap of a 5-glyph one; pull the short word in instead so
+     the pair still reads as one size, and let the long word take the full measure. */
+  .psx-hero__name { width: 62%; }
+  .psx-hero__name canvas { max-height: 11vh; }
+  .psx-hero__br { width: calc(100% - var(--edge) * 2); }
   /* Phone only: the hanging strap runs straight through the copy column and grey-on-yellow stops
      being readable. A paper note over the scene is cheaper than moving the badge or the strap, and
      the strand still enters from the top edge above it. */
@@ -1103,10 +1107,13 @@ html.user-cursor #credentials * { cursor: none !important; }
 .psx-hero__tl, .psx-hero__br, .psx-hero__eyebrow, .psx-hero__catch, .psx-hero__scroll { pointer-events: none; }
 .psx-hero__name canvas, .psx-hero__br canvas { pointer-events: auto; }
 
-.psx-hero__mid > * { position: absolute; inset: 0; height: auto !important; pointer-events: auto; }
+.psx-hero__mid > * { position: absolute; inset: 0; pointer-events: auto; }
+/* The physics hangs the buckle at the lower of 42% of its own box or the space the card needs, so a
+   shorter root is what shortens the strap: at 100svh the badge hung 250px below the stage centre. */
+@media (min-width: 761px) { .psx-hero__mid > * { height: 74svh !important; } }
 .psx-hero__br {
   position: absolute; right: var(--edge); bottom: clamp(30px, 6vh, 64px);
-  width: min(36vw, 500px); display: flex; justify-content: flex-end;
+  width: min(72.4vw, 1042px); display: flex; justify-content: flex-end;
 }
 .psx-hero__br > .tech-text, .psx-hero__br canvas { display: block; width: 100%; height: auto; max-height: 18vh; }
 
