@@ -1021,6 +1021,10 @@ html.user-cursor #credentials * { cursor: none !important; }
    strands are anchored above the top edge and leave through it. The component writes its own
    height inline, hence the override. */
 .psx-hero__mid { z-index: 1; position: absolute; inset: 0; pointer-events: none; }
+/* The copy boxes are layout, not targets: they cover the badge and swallow the pointer. */
+.psx-hero__tl, .psx-hero__br, .psx-hero__eyebrow, .psx-hero__catch, .psx-hero__scroll { pointer-events: none; }
+.psx-hero__name canvas, .psx-hero__br canvas { pointer-events: auto; }
+
 .psx-hero__mid > * { position: absolute; inset: 0; height: auto !important; pointer-events: auto; }
 .psx-hero__br {
   position: absolute; right: var(--edge); bottom: clamp(30px, 6vh, 64px);
