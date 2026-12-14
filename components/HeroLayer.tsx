@@ -23,7 +23,9 @@ const TECH = {
   color: "#14110f",
   reveal: "letter" as const,
   reach: 2600,
-  softness: 0.9,
+  // A soft falloff dims the letters far from the pointer: over a two-word name that reads as a
+  // word fading out. A hard edge keeps every glyph at full ink wherever the cursor is.
+  softness: 0.18,
   dashLength: 3,
   dashGap: 2.5,
   strokeWidth: 1.4,
@@ -69,7 +71,7 @@ export default function HeroLayer() {
 
       <div className="psx-hero__mid">
         <LanyardBadge
-          cardWidth={262}
+          cardWidth={232}
           strapColor="#f4c518"
           inkColor="#14110f"
           cardColor="#f7f2e6"

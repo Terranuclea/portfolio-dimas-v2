@@ -1001,7 +1001,7 @@ html.user-cursor #credentials * { cursor: none !important; }
   position: absolute; inset: 0; z-index: 3; pointer-events: none;
   will-change: opacity, transform;
 }
-.psx-hero__tl {
+.psx-hero__tl { z-index: 2;
   position: absolute; left: var(--edge); top: clamp(78px, 12vh, 130px);
   display: flex; flex-direction: column; gap: 10px; width: min(48vw, 660px);
 }
@@ -1020,26 +1020,25 @@ html.user-cursor #credentials * { cursor: none !important; }
 /* The badge hangs from the page, not from a cut rope: the root is the whole stage, so the two
    strands are anchored above the top edge and leave through it. The component writes its own
    height inline, hence the override. */
-.psx-hero__mid { position: absolute; inset: 0; pointer-events: none; }
+.psx-hero__mid { z-index: 1; position: absolute; inset: 0; pointer-events: none; }
 .psx-hero__mid > * { position: absolute; inset: 0; height: auto !important; pointer-events: auto; }
 .psx-hero__br {
   position: absolute; right: var(--edge); bottom: clamp(30px, 6vh, 64px);
-  width: min(44vw, 620px); display: flex; justify-content: flex-end;
+  width: min(36vw, 500px); display: flex; justify-content: flex-end;
 }
 .psx-hero__br > .tech-text, .psx-hero__br canvas { display: block; width: 100%; height: auto; max-height: 18vh; }
 
 /* Narrow screens: the rack and the rail have no room beside the card, so the card keeps the stage
    and the two names hold the corners. */
 @media (max-width: 760px) {
-  .psx-hero__tl { width: calc(100% - var(--edge) * 2); top: clamp(58px, 9vh, 96px); z-index: 2; }
+  .psx-hero__tl { width: calc(100% - var(--edge) * 2); top: clamp(58px, 9vh, 96px); }
   .psx-hero__name canvas { max-height: 13vh; }
   .psx-hero__eyebrow { font-size: 9px; letter-spacing: 0.15em; gap: 2px 10px; }
   .psx-hero__eyebrow span + span::before { margin-right: 10px; }
   /* The strands come from the top edge and would cross the name and the caption on a phone, so the
      copy is lifted above the tape instead: the letters stay readable and the tape reads as depth. */
-  .psx-hero__mid { z-index: 1; }
   .psx-hero__mid > * { transform: scale(0.78); transform-origin: 50% 42%; }
-  .psx-hero__br { width: min(86vw, 420px); bottom: clamp(34px, 6vh, 70px); z-index: 2; }
+  .psx-hero__br { width: min(86vw, 420px); bottom: clamp(34px, 6vh, 70px); }
   .psx-hero__br canvas { max-height: 12vh; }
 }
 
