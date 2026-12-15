@@ -25,12 +25,26 @@ const DISCIPLINE_LABEL: Record<Certification["discipline"], string> = {
 /** Frames cycle black → oak → white so the wall reads as a hung collection, not a stack. */
 const FRAMES = ["black", "oak", "white"] as const;
 
+/** Frame and mat stay with the certificate, so reordering the rail never repaints the wall. */
+const FRAME_BY_ID: Record<string, (typeof FRAMES)[number]> = {
+  "algoritmine-cmd": "black",
+  "anthropic-mcp-advanced": "oak",
+  "anthropic-claude-code": "white",
+  "langchain-essentials": "black",
+  "mongodb-rag": "oak",
+  "mongodb-ai-agents": "white",
+  "anthropic-human-agent-teams": "black",
+  "google-genai": "oak",
+  "mita-ohs": "white",
+};
+const MAT_IDS = new Set(["algoritmine-cmd", "langchain-essentials", "anthropic-human-agent-teams"]);
+
 export const galleryCerts: GalleryCert[] = certifications.map((cert, i) => ({
   ...cert,
   image: `${CERT_IMG_DIR}/${cert.id}.png`,
   aspect: 4 / 5,
-  frame: FRAMES[i % FRAMES.length]!,
-  mat: i % 3 === 0,
+  frame: FRAME_BY_ID[cert.id] ?? FRAMES[i % FRAMES.length]!,
+  mat: MAT_IDS.has(cert.id),
   tag: DISCIPLINE_LABEL[cert.discipline],
   details: [
     cert.issuer,

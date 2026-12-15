@@ -60,27 +60,16 @@ export const certifications: Certification[] = [
     discipline: "data",
   },
   {
-    id: "anthropic-mcp-advanced",
-    title: "Claude Academy — Model Context Protocol: Advanced topics",
-    short: "MCP: Advanced Topics",
-    issuer: "Anthropic",
+    id: "mita-ohs",
+    title: "Basic Occupational Health and Safety (OHS / K3 Umum)",
+    short: "Occupational Health & Safety",
+    issuer: "Mita Training",
     issued: "Nov 2026",
-    credentialId: "9bf254d6341a8d75a8499c8fa91da171",
-    skills: ["Model Context Protocol", "JSON-RPC", "APIs", "Software Architecture", "Distributed Systems"],
-    description: "Advanced MCP: server design, transport, and tool orchestration.",
-    discipline: "ai",
-  },
-  {
-    id: "anthropic-claude-code",
-    title: "Claude Academy — Claude Code 101",
-    short: "Claude Code 101",
-    issuer: "Anthropic",
-    issued: "Nov 2026",
-    credentialId: "e52b7ff588308b8c1db167eaf115b8ab",
-    skills: ["AI Agents", "CLI", "Software Development", "Code Review"],
+    credentialId: "B00105/001/MIB/2026/000007",
+    skills: ["OHS Legislation", "Hazard Identification", "PPE", "Emergency Response", "5R"],
     description:
-      "Agentic coding workflows (Explore → Plan → Code → Commit) across terminal and IDE, context-window management, persistent project memory with CLAUDE.md, and customising agent behaviour with subagents, skills, hooks, and MCP servers.",
-    discipline: "ai",
+      "Six instructional hours based on SKKNI Kepmenaker RI No. 38/2019. Covers OHS legislation, hazard identification and risk control, PPE, accident prevention, emergency response planning, and 5R workplace culture.",
+    discipline: "safety",
   },
   {
     id: "langchain-essentials",
@@ -96,6 +85,17 @@ export const certifications: Certification[] = [
     discipline: "ai",
   },
   {
+    id: "anthropic-mcp-advanced",
+    title: "Claude Academy — Model Context Protocol: Advanced topics",
+    short: "MCP: Advanced Topics",
+    issuer: "Anthropic",
+    issued: "Nov 2026",
+    credentialId: "9bf254d6341a8d75a8499c8fa91da171",
+    skills: ["Model Context Protocol", "JSON-RPC", "APIs", "Software Architecture", "Distributed Systems"],
+    description: "Advanced MCP: server design, transport, and tool orchestration.",
+    discipline: "ai",
+  },
+  {
     id: "mongodb-rag",
     title: "Building RAG Apps Using MongoDB",
     short: "RAG with MongoDB",
@@ -103,6 +103,18 @@ export const certifications: Certification[] = [
     issued: "Nov 2026",
     skills: ["Data Management", "Retrieval-Augmented Generation"],
     discipline: "data",
+  },
+  {
+    id: "anthropic-claude-code",
+    title: "Claude Academy — Claude Code 101",
+    short: "Claude Code 101",
+    issuer: "Anthropic",
+    issued: "Nov 2026",
+    credentialId: "e52b7ff588308b8c1db167eaf115b8ab",
+    skills: ["AI Agents", "CLI", "Software Development", "Code Review"],
+    description:
+      "Agentic coding workflows (Explore → Plan → Code → Commit) across terminal and IDE, context-window management, persistent project memory with CLAUDE.md, and customising agent behaviour with subagents, skills, hooks, and MCP servers.",
+    discipline: "ai",
   },
   {
     id: "mongodb-ai-agents",
@@ -133,18 +145,6 @@ export const certifications: Certification[] = [
     description:
       "Core generative AI architecture, foundation models, prompt design fundamentals, and Google's generative AI toolset (Vertex AI, Gemini) applied to evaluate AI-driven product features and development workflows.",
     discipline: "ai",
-  },
-  {
-    id: "mita-ohs",
-    title: "Basic Occupational Health and Safety (OHS / K3 Umum)",
-    short: "Occupational Health & Safety",
-    issuer: "Mita Training",
-    issued: "Nov 2026",
-    credentialId: "B00105/001/MIB/2026/000007",
-    skills: ["OHS Legislation", "Hazard Identification", "PPE", "Emergency Response", "5R"],
-    description:
-      "Six instructional hours based on SKKNI Kepmenaker RI No. 38/2019. Covers OHS legislation, hazard identification and risk control, PPE, accident prevention, emergency response planning, and 5R workplace culture.",
-    discipline: "safety",
   },
 ];
 
