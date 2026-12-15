@@ -1016,12 +1016,12 @@ html.user-cursor #credentials * { cursor: none !important; }
 .psx-hero__tl { z-index: 3;
   /* Clear of the right-edge scroll rail: at the plain gutter the card's right edge sat on the rail and
      clipped its labels. The top also moved down so the block reads centred rather than pinned high. */
-  position: absolute; right: calc(var(--edge) + 4.5rem); left: auto; top: clamp(150px, 24vh, 300px); bottom: auto;
+  position: absolute; right: calc(var(--edge) + 7.5rem); left: auto; top: clamp(150px, 24vh, 300px); bottom: auto;
   width: min(21.5rem, 30vw);
 }
 /* The supplied spotlight card (box.txt) is the copy block's surface now: its own border, its paper
    backdrop and the pointer-tracked light instead of the flat panel this slot used to paint. */
-.psx-hero__glow { width: 100%; padding: 18px 20px 20px; border-radius: 14px; }
+.psx-hero__glow { width: 100%; padding: 18px 20px 16px; border-radius: 14px; }
 .psx-hero__intro { display: flex; flex-direction: column; align-items: flex-start; }
 /* The guide's introduction stack: a tracked roles line, the headline, an accent rule, then the note. */
 .psx-hero__intro-roles {
@@ -1030,7 +1030,6 @@ html.user-cursor #credentials * { cursor: none !important; }
   letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft);
 }
 .psx-hero__intro-roles span[aria-hidden] { color: var(--psx-accent, #b8353f); }
-.psx-hero__intro-rule { display: block; width: 52px; height: 2px; margin: 14px 0 12px; background: var(--psx-accent, #b8353f); }
 .psx-hero__intro-note { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--ink-soft); max-width: 34ch; }
 /* The marginal caption: vertical, in the left gutter, under the tick rail rather than beside it. */
 .psx-hero__caption {
@@ -1062,7 +1061,7 @@ html.user-cursor #credentials * { cursor: none !important; }
      word's measure times the ratio of their ink widths (1415 / 2862, measured). Written against the
      measure - `100%` minus both gutters, the same box the long line spans - instead of against the
      stage, or the gutters' share leaks into the ratio and the two caps drift apart with the viewport. */
-  width: calc((100% - 2 * var(--edge)) * 0.575); height: 40vh;
+  width: calc((100% - 2 * var(--edge)) * 0.68); height: 40vh;
 }
 /* Both canvases take the same treatment: the -8% cancels the left margin the component draws for
    align="left" (so the ink starts on the gutter, not 8% inside it) and the -27% undoes the vertical
@@ -1164,7 +1163,7 @@ html.user-cursor #credentials * { cursor: none !important; }
   /* Phone only: the hanging strap runs straight through the copy column and grey-on-yellow stops
      being readable. A paper note over the scene is cheaper than moving the badge or the strap, and
      the strand still enters from the top edge above it. */
-  .psx-hero__glow { border-radius: 12px; padding: 14px 16px 16px; }
+  .psx-hero__glow { border-radius: 12px; padding: 14px 16px 12px; }
   .psx-hero__intro-note { display: none; }
 }
 

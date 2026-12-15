@@ -1252,10 +1252,13 @@ export function PrismHeroScrollShowcase({
       const bu = backdropMat.uniforms
       let lit = 0.24
       let grid = 1.15
+      // The gallery stands on the same painted backdrop as the hero. The per-project tint that used to
+      // ride in on `carAlpha` made the credentials beat a different colour from the hero it leaves -
+      // the background visibly changed under the rail, and the rail is the one beat that needs no tint.
       if (p < 0.6) {
         targetBg.copy(BG)
-        targetGlow.copy(ACCENT).lerp(projectColors[activeIdx] ?? ACCENT, carAlpha)
-        targetAccent.copy(ACCENT).lerp(projectColors[activeIdx] ?? ACCENT, carAlpha * 0.6)
+        targetGlow.copy(ACCENT)
+        targetAccent.copy(ACCENT)
       } else if (showIn < 0.5) {
         targetBg.copy(BG)
         targetGlow.copy(BG)

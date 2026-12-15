@@ -132,7 +132,6 @@ export default function HeroLayer() {
                 clickToAccept
               />
             </div>
-            <span className="psx-hero__intro-rule" />
           </div>
         </GlowCard>
       </div>
