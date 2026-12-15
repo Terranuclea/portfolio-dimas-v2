@@ -297,11 +297,6 @@ const CSS = `
 .psx *{box-sizing:border-box}
 .psx-stage{position:sticky;top:0;height:100vh;height:100dvh;width:100%;overflow:hidden;background:var(--psx-bg)}
 .psx-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0}
-/* Paint the paper: the WebGL backdrop is only worth its cost once real 3D is on screen (the
-   portal and the service panels), so the hero and the credential wall scroll over this instead
-   of over a full-screen fragment shader. It is a compositor-only layer: the only thing that
-   changes per frame is one transform. */
-.psx-bg{position:absolute;inset:-14%;z-index:0;pointer-events:none;will-change:transform;background-color:#e8dbd6;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='104' height='104'><g fill='none' stroke='%23b8353f' stroke-width='1' opacity='0.3'><path d='M45 52H59M52 45V59'/></g></svg>"),radial-gradient(72% 58% at 52% 44%,rgba(246,238,233,0.62),rgba(246,238,233,0) 80%),repeating-linear-gradient(0deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px),repeating-linear-gradient(90deg,rgba(20,17,15,0.062) 0 1px,rgba(20,17,15,0) 1px 104px);background-size:104px 104px,auto 100%,104px 104px,104px 104px;background-position:0 0}
 .psx-probe{position:absolute;width:0;height:0;visibility:hidden;pointer-events:none}
 .psx-sheet{position:absolute;inset:0;background:var(--psx-fg);color:var(--psx-bg);transform:translate3d(0,100%,0);visibility:hidden;will-change:transform,clip-path;overflow:hidden}
 .psx-sheet::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,color-mix(in srgb,var(--psx-bg) 22%,transparent) 1px,transparent 1.5px);background-size:120px 120px;background-position:60px 60px}
@@ -568,7 +563,6 @@ export function PrismHeroScrollShowcase({
   // The gallery is DOM, not WebGL: the story only tells it where it is. Refs keep the render loop
   // off the React state path (a state write per frame would thrash the tree).
   const heroDomRef = React.useRef<HTMLDivElement>(null)
-  const bgRef = React.useRef<HTMLDivElement>(null)
   const slotRef = React.useRef<HTMLDivElement>(null)
   const hasSlot = React.useRef(!!gallerySlot)
   hasSlot.current = !!gallerySlot
@@ -1136,9 +1130,14 @@ export function PrismHeroScrollShowcase({
         // right as the beat opens and carries on out to the left as the statement wipes over it, so
         // the handover reads as one movement. `carAlpha` is already the damped in/out product.
         const slide = smooth(carAlpha)
-        slotRef.current.style.opacity = carAlpha.toFixed(3)
+        // The inverted wipe starts rising at p = 0.5. On the shared carAlpha the rail was still at ~0.33
+        // opacity when that was already on screen, so the incoming section's arc covered frames that had
+        // not finished leaving. The rail is gone by 0.49 now, a beat before the wipe moves.
+        const gone = 1 - seg(p, 0.44, 0.49)
+        const shown = carAlpha * gone
+        slotRef.current.style.opacity = shown.toFixed(3)
         slotRef.current.style.transform = `translate3d(${((1 - slide) * 26 - carOut * (1 - slide) * 10).toFixed(3)}%,0,0)`
-        slotRef.current.style.pointerEvents = carAlpha > 0.45 ? "auto" : "none"
+        slotRef.current.style.pointerEvents = shown > 0.45 ? "auto" : "none"
         if (galleryOn.current !== carAlpha > 0.2) {
           galleryOn.current = carAlpha > 0.2
           galleryEnter.current?.(galleryOn.current)
@@ -1288,15 +1287,14 @@ export function PrismHeroScrollShowcase({
       const sec = p < 0.12 ? 0 : p < 0.5 ? 1 : p < 0.67 ? 2 : p < 0.79 ? 3 : 4
       if (sec !== sectionIdx) { sectionIdx = sec; setSection(sec) }
 
-      // The painted backdrop: one transform per frame, on the compositor. The canvas fades in only
-      // where the 3D content begins (the inverted wipe covers the handover).
-      const glOn = smooth(seg(p, 0.53, 0.6))
+      // The backdrop canvas is the hero background again. It used to fade in only where the 3D content
+      // began, which left the hero sitting on a flat CSS paper grid instead of the original painted
+      // backdrop (the lit grid cells, the plus marks, the soft glow) - the comparison showed the
+      // difference plainly.
+      const glOn = 1
       if (canvas.style.opacity === "" || Math.abs(Number(canvas.dataset.op || 0) - glOn) > 0.004) {
         canvas.dataset.op = glOn.toFixed(3)
         canvas.style.opacity = glOn.toFixed(3)
-      }
-      if (bgRef.current) {
-        bgRef.current.style.transform = `translate3d(${(mxS * 12).toFixed(1)}px,${(p * 96 + myS * 12 - 48).toFixed(1)}px,0)`
       }
 
       // Render. A wall of nine framed photos is on top of the canvas for the whole gallery beat, so
@@ -1362,7 +1360,6 @@ export function PrismHeroScrollShowcase({
     <section ref={rootRef} className={className ? `psx ${className}` : "psx"} style={style} aria-label={`${brand} showcase`} data-arrive={arrived ? "1" : "0"}>
       <style>{CSS}</style>
       <div ref={stageRef} className="psx-stage" data-tone="normal">
-        <div ref={bgRef} className="psx-bg" aria-hidden="true" />
         <canvas ref={canvasRef} className="psx-canvas" aria-hidden="true" />
 
         {heroSlot ? (

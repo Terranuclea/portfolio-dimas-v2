@@ -103,11 +103,11 @@ export default function HeroLayer() {
         <GlowCard customSize glowColor="accent" className="psx-hero__glow">
           <div className="psx-hero__intro">
             <p className="psx-hero__intro-roles">
-              <span>Geophysicist</span>
+              <span>Engineer</span>
               <span aria-hidden>/</span>
-              <span>Data</span>
+              <span>Researcher</span>
               <span aria-hidden>/</span>
-              <span>Builder</span>
+              <span>Founder</span>
             </p>
             <div className="psx-hero__headline">
               <GhostType
@@ -133,10 +133,6 @@ export default function HeroLayer() {
               />
             </div>
             <span className="psx-hero__intro-rule" />
-            <p className="psx-hero__intro-note">
-              Exploration geophysics across oil, gas and geothermal: seismic, well logs, and the
-              pipelines that turn them into decisions.
-            </p>
           </div>
         </GlowCard>
       </div>

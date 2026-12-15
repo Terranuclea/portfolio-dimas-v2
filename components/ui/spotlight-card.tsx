@@ -33,8 +33,9 @@ const glowColorMap = {
   green: { base: 120, spread: 200 },
   red: { base: 0, spread: 200 },
   orange: { base: 30, spread: 200 },
-  // The site accent: #b8353f, hue 356. A narrow spread keeps the light one colour across the card.
-  accent: { base: 356, spread: 70 },
+  // The site accent: #b8353f, hue 356. The hue swings with the pointer's x fraction, so the spread has
+  // to stay narrow or the rim walks off the red family and turns yellow halfway across the card.
+  accent: { base: 356, spread: 16 },
 };
 
 const sizeMap = {
@@ -55,24 +56,32 @@ const GlowCard: React.FC<GlowCardProps> = ({
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const { base, spread } = glowColorMap[glowColor];
 
   useEffect(() => {
     const syncPointer = (e: PointerEvent) => {
       const { clientX: x, clientY: y } = e;
 
       if (cardRef.current) {
-        cardRef.current.style.setProperty("--x", x.toFixed(2));
-        cardRef.current.style.setProperty("--xp", (x / window.innerWidth).toFixed(2));
-        cardRef.current.style.setProperty("--y", y.toFixed(2));
-        cardRef.current.style.setProperty("--yp", (y / window.innerHeight).toFixed(2));
+        const el = cardRef.current;
+        el.style.setProperty("--x", x.toFixed(2));
+        el.style.setProperty("--xp", (x / window.innerWidth).toFixed(2));
+        el.style.setProperty("--y", y.toFixed(2));
+        el.style.setProperty("--yp", (y / window.innerHeight).toFixed(2));
+        // The border itself carries the glow. The supplied file paints it with a pair of masked
+        // pseudo-elements whose `mask-composite: intersect` resolves to nothing here - both offsets
+        // were measured as unchanged pixels against the plain border, so the rim never lit. The ring
+        // colour is the same formula as `--hue`, written straight onto the border and one soft
+        // shadow, which cannot fail silently.
+        const hue = base + (x / window.innerWidth) * spread;
+        el.style.setProperty("--rim", `hsl(${hue.toFixed(1)} 100% 52%)`);
+        el.style.setProperty("--rim-soft", `hsl(${hue.toFixed(1)} 100% 52% / 0.5)`);
       }
     };
 
     document.addEventListener("pointermove", syncPointer);
     return () => document.removeEventListener("pointermove", syncPointer);
   }, []);
-
-  const { base, spread } = glowColorMap[glowColor];
 
   const getSizeClasses = () => {
     if (customSize) {
@@ -88,11 +97,21 @@ const GlowCard: React.FC<GlowCardProps> = ({
       "--base": base,
       "--spread": spread,
       "--radius": "14",
-      "--border": "1",
+      "--border": "2",
       "--backdrop": "rgb(242 238 232 / 0.72)",
       "--backup-border": "rgb(20 17 15 / 0.14)",
-      "--size": "260",
-      "--outer": "0.55",
+      "--size": "240",
+      // The border glow needs a far larger radius than the background wash. Sharing one size meant the
+      // rim - 172px from a pointer at the card's centre - sat outside a 180px gradient and lit at about
+      // 4%, which is why the border read as a flat hairline.
+      "--border-spot": "560",
+      "--outer": "1",
+      // The background wash gets its own saturation/lightness: setting the shared `--saturation` and
+      // `--lightness` toned the background down but it also fed the border pseudo-elements, which
+      // read those same variables - the glowing border the component is known for came out almost
+      // white and did not read at all. The pseudos keep their own defaults (100% / 50%).
+      "--bg-saturation": "45",
+      "--bg-lightness": "88",
       "--border-size": "calc(var(--border, 2) * 1px)",
       "--spotlight-size": "calc(var(--size, 150) * 1px)",
       "--hue": "calc(var(--base) + (var(--xp, 0) * var(--spread, 0)))",
@@ -100,13 +119,16 @@ const GlowCard: React.FC<GlowCardProps> = ({
         var(--spotlight-size) var(--spotlight-size) at
         calc(var(--x, 0) * 1px)
         calc(var(--y, 0) * 1px),
-        hsl(var(--hue, 210) calc(var(--saturation, 45) * 1%) calc(var(--lightness, 88) * 1%) / var(--bg-spot-opacity, 0.5)), transparent
+        hsl(var(--hue, 210) calc(var(--bg-saturation, 100) * 1%) calc(var(--bg-lightness, 70) * 1%) / var(--bg-spot-opacity, 0.5)), transparent
       )`,
       backgroundColor: "var(--backdrop, transparent)",
       backgroundSize: "calc(100% + (2 * var(--border-size))) calc(100% + (2 * var(--border-size)))",
       backgroundPosition: "50% 50%",
       backgroundAttachment: "fixed",
       border: "var(--border-size) solid var(--backup-border)",
+      // after the shorthand, so the pointer colour wins over the flat fallback border
+      borderColor: "var(--rim-soft, var(--backup-border))",
+      boxShadow: "0 0 22px -6px var(--rim-soft, transparent)",
       position: "relative" as const,
       touchAction: "none" as const,
       ...style,
@@ -142,7 +164,7 @@ const GlowCard: React.FC<GlowCardProps> = ({
 
     [data-glow]::before {
       background-image: radial-gradient(
-        calc(var(--spotlight-size) * 0.75) calc(var(--spotlight-size) * 0.75) at
+        calc(var(--border-spot, 300) * 1px) calc(var(--border-spot, 300) * 1px) at
         calc(var(--x, 0) * 1px)
         calc(var(--y, 0) * 1px),
         hsl(var(--hue, 210) calc(var(--saturation, 45) * 1%) calc(var(--lightness, 45) * 1%) / var(--border-spot-opacity, 1)), transparent 100%
@@ -155,7 +177,7 @@ const GlowCard: React.FC<GlowCardProps> = ({
         calc(var(--spotlight-size) * 0.5) calc(var(--spotlight-size) * 0.5) at
         calc(var(--x, 0) * 1px)
         calc(var(--y, 0) * 1px),
-        hsl(0 100% 100% / var(--border-light-opacity, 0.85)), transparent 100%
+        hsl(0 100% 100% / var(--border-light-opacity, 0.5)), transparent 100%
       );
     }
 

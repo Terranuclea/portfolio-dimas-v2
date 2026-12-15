@@ -1014,7 +1014,9 @@ html.user-cursor #credentials * { cursor: none !important; }
    It used to sit low left, which crowded the tick rail - the stage's own scroll indicator - and read
    as a layout sliding off the page. */
 .psx-hero__tl { z-index: 3;
-  position: absolute; right: var(--edge); left: auto; top: clamp(112px, 17vh, 200px); bottom: auto;
+  /* Clear of the right-edge scroll rail: at the plain gutter the card's right edge sat on the rail and
+     clipped its labels. The top also moved down so the block reads centred rather than pinned high. */
+  position: absolute; right: calc(var(--edge) + 4.5rem); left: auto; top: clamp(150px, 24vh, 300px); bottom: auto;
   width: min(21.5rem, 30vw);
 }
 /* The supplied spotlight card (box.txt) is the copy block's surface now: its own border, its paper
@@ -1060,7 +1062,7 @@ html.user-cursor #credentials * { cursor: none !important; }
      word's measure times the ratio of their ink widths (1415 / 2862, measured). Written against the
      measure - `100%` minus both gutters, the same box the long line spans - instead of against the
      stage, or the gutters' share leaks into the ratio and the two caps drift apart with the viewport. */
-  width: calc((100% - 2 * var(--edge)) * 0.4944); height: 40vh;
+  width: calc((100% - 2 * var(--edge)) * 0.575); height: 40vh;
 }
 /* Both canvases take the same treatment: the -8% cancels the left margin the component draws for
    align="left" (so the ink starts on the gutter, not 8% inside it) and the -27% undoes the vertical
