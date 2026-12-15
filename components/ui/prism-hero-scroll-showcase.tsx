@@ -881,6 +881,10 @@ export function PrismHeroScrollShowcase({
       const w = stage.clientWidth
       const h = stage.clientHeight
       if (!w || !h) return
+      // Measure, then ask for one repaint: a frame drawn before the layout settled (the preloader's
+      // taller page, the webfont landing) used to stay on the canvas until the visitor scrolled, which
+      // left the hero opening on the flat clear colour instead of the painted backdrop.
+      pDrawn = -1
       rootTop = root.getBoundingClientRect().top + window.scrollY
       span = Math.max(1, root.offsetHeight - h)
       // Full-screen post pass: on a four-core / 4GB machine, 1.75x raster is where the frame budget goes.
