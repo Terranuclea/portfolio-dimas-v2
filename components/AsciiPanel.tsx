@@ -100,7 +100,7 @@ export default function AsciiPanel({ src, caption, meta }: Props) {
       const octx = off.getContext("2d");
       if (!octx) return;
 
-      octx.fillStyle = "#f2eee8";
+      octx.fillStyle = "#f8e8be";
       octx.fillRect(0, 0, cols, rows);
 
       const scale = Math.min(cols / img.naturalWidth, rows / img.naturalHeight);

@@ -275,9 +275,9 @@ export default function LanyardBadge({
   role = "Documentation",
   strapText = "the future is handmade",
   strapLabel = "DESIGN WEEK 2026",
-  strapColor = "#141312",
-  inkColor = "#b59a6c",
-  cardColor = "#e8dfcc",
+  strapColor = "#3d1c4f",
+  inkColor = "#f7d37b",
+  cardColor = "#fdf6e0",
   flipButton = true,
   cardWidth = 240,
   height = "100svh",
@@ -445,10 +445,10 @@ export default function LanyardBadge({
 
     const metal = (x0: number, y0: number, x1: number, y1: number) => {
       const g = ctx.createLinearGradient(x0, y0, x1, y1)
-      g.addColorStop(0, "#f4efe4")
-      g.addColorStop(0.45, "#b9b0a0")
-      g.addColorStop(0.55, "#8f8778")
-      g.addColorStop(1, "#ece6da")
+      g.addColorStop(0, "#f8eed6")
+      g.addColorStop(0.45, "#c3ac7e")
+      g.addColorStop(0.55, "#9c8558")
+      g.addColorStop(1, "#efe0bf")
       return g
     }
 
@@ -479,7 +479,7 @@ export default function LanyardBadge({
       ctx.roundRect(-11 * u, 1 * u, 22 * u, 15 * u, [2 * u, 2 * u, 6 * u, 6 * u])
       ctx.fill()
       ctx.shadowColor = "transparent"
-      ctx.fillStyle = "rgba(40,36,30,0.55)"
+      ctx.fillStyle = "rgba(61,28,79,0.55)"
       ctx.fillRect(-10 * u, -9 * u, 20 * u, 2.2 * u)
       ctx.fillRect(-5 * u, 6 * u, 10 * u, 3 * u)
       ctx.strokeStyle = "rgba(255,255,255,0.6)"
@@ -784,7 +784,7 @@ export default function LanyardBadge({
             height: clipH + cw * 0.05,
             transform: "translateX(-50%)",
             borderRadius: cw * 0.02,
-            background: "linear-gradient(90deg, #f4efe4, #a8a090 50%, #ece6da)",
+            background: "linear-gradient(90deg, #f8eed6, #b39c72 50%, #efe0bf)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.35)",
             zIndex: 2,
           }}

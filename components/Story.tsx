@@ -64,31 +64,31 @@ export default function Story({ certs }: { certs: GalleryCert[] }) {
           body: "Geological and geophysical engineering fundamentals: energy exploration, geothermal systems, geoscience R&D and geospatial technology.",
           note: "Coursework and competition work in exploration and geothermal.",
           badge: "Field",
-          color: "#b8353f",
+          color: "#cf386d",
         },
         {
           title: "AI & Agent Systems",
           body: "Model Context Protocol, LangChain, AI agents, RAG, prompt design and LLMOps — built and certified through 2026.",
           note: "Claude Academy, LangChain and MongoDB credentials.",
           badge: "Built",
-          color: "#b8353f",
+          color: "#cf386d",
         },
         {
           title: "Data & Automation",
           body: "Python, ETL pipelines, data engineering, automation, MongoDB and analysis — from field sheets to automated reporting.",
           note: "Mining data engineering workshop, Algoritmine Indonesia.",
           badge: "Runs",
-          color: "#b8353f",
+          color: "#cf386d",
         },
         {
           title: "Engineering Practice",
           body: "Embedded systems, software architecture, JSON-RPC, CLI workflows and OHS / K3 Umum practice.",
           note: "Basic Occupational Health and Safety, Mita Training.",
           badge: "Discipline",
-          color: "#b8353f",
+          color: "#cf386d",
         },
       ]}
-      accent="#b8353f"
+      accent="#cf386d"
       scrollLength={800}
       distortion={0.8}
       grain={0.35}

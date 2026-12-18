@@ -318,7 +318,7 @@ const CSS = `
 @media (max-width:1023px){.psx-cta>span:first-child{display:none}}
 .psx-status{grid-column:1;justify-self:start;display:none;align-items:center;gap:8px;font-family:var(--psx-mono);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--psx-fg) 62%,transparent);white-space:nowrap}
 .psx-status b{font-weight:600;color:var(--psx-fg)}
-.psx-status i{position:relative;width:7px;height:7px;margin-right:2px;border-radius:50%;background:var(--psx-pri,#b8353f)}
+.psx-status i{position:relative;width:7px;height:7px;margin-right:2px;border-radius:50%;background:var(--psx-pri,#cf386d)}
 .psx-status i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:psx-breathe 2.4s cubic-bezier(.16,1,.3,1) infinite}
 @keyframes psx-breathe{0%{opacity:.55;transform:scale(1)}70%,100%{opacity:0;transform:scale(3)}}
 @media (min-width:1280px){.psx-status{display:inline-flex}}
@@ -336,7 +336,7 @@ const CSS = `
 .psx-nav a:hover .psx-roll>span+span{transform:translateY(0)}
 .psx-cta{grid-column:3;justify-self:end;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 5px 0 20px;overflow:hidden;border:1px solid color-mix(in srgb,var(--psx-fg) 40%,transparent);border-radius:999px;color:var(--psx-fg);text-decoration:none;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;transition:color .4s cubic-bezier(.16,1,.3,1),border-color .4s cubic-bezier(.16,1,.3,1)}
 .psx-cta::before{content:"";position:absolute;z-index:-1;top:50%;right:22px;width:34px;height:34px;margin:-17px -17px 0 0;border-radius:50%;background:var(--psx-fg);transform:scale(0);transition:transform .65s cubic-bezier(.16,1,.3,1)}
-.psx-cta__mark{position:relative;display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border-radius:50%;background:var(--psx-pri,#b8353f);color:#f2eee8;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.psx-cta__mark{position:relative;display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border-radius:50%;background:var(--psx-pri,#cf386d);color:#f8e8be;transition:transform .4s cubic-bezier(.16,1,.3,1)}
 .psx-cta__mark svg{position:absolute;width:17px;height:17px;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .psx-cta__mark svg+svg{transform:translate(-160%,160%)}
 .psx-cta:hover{background:transparent;color:var(--psx-bg);border-color:var(--psx-fg)}

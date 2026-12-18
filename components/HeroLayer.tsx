@@ -35,8 +35,8 @@ const TECH = {
   fontWeight: 900,
   letterSpacing: -0.045,
   align: "center" as const,
-  accentColor: "#b8353f",
-  color: "#14110f",
+  accentColor: "#cf386d",
+  color: "#3d1c4f",
   reveal: "letter" as const,
   reach: 2600,
   // A soft falloff dims the letters far from the pointer: over a two-word name that reads as a
@@ -86,7 +86,7 @@ export default function HeroLayer() {
           match the other's cap gets the box width that produces it (45.6% for a 5-glyph word against
           the long name's measure). */}
       <div className="psx-hero__name">
-        <TechText {...TECH} align="left" color="#b8353f" text="DIMAS" fontSize={460} intro="metrics" introDuration={1.5} />
+        <TechText {...TECH} align="left" color="#cf386d" text="DIMAS" fontSize={460} intro="metrics" introDuration={1.5} />
       </div>
 
       <div className="psx-hero__caption">
@@ -139,9 +139,9 @@ export default function HeroLayer() {
       <div className="psx-hero__mid">
         <LanyardBadge
           cardWidth={232}
-          strapColor="#f4c518"
-          inkColor="#14110f"
-          cardColor="#f7f2e6"
+          strapColor="#f7d37b"
+          inkColor="#3d1c4f"
+          cardColor="#fdf6e0"
           flipButton={false}
           front={
             <div className="badge-front">
@@ -187,7 +187,7 @@ export default function HeroLayer() {
           box, so the short word gets the box width that produces the long word's cap (45.6% of the
           measure, the ratio of their ink widths). */}
       <div className="psx-hero__br">
-        <TechText {...TECH} invert lineStyle="solid" strokeWidth={2.4} align="right" color="#14110f" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} invert lineStyle="solid" strokeWidth={2.4} align="right" color="#3d1c4f" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );

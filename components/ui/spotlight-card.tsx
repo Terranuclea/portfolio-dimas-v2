@@ -8,7 +8,7 @@ import React, { useEffect, useRef, ReactNode } from "react";
  * in viewport coordinates so the light tracks the cursor across the card rather than sliding with it.
  *
  * Two changes from the supplied source, both to fit this site rather than to change its behaviour:
- * - `glowColor` gains `accent`, the site's blueprint red (#b8353f is 356deg, not the supplied 0deg
+ * - `glowColor` gains `accent`, the site's blueprint red (#cf386d is 356deg, not the supplied 0deg
  *   red), and `style` is accepted so the shadowed defaults (--saturation, --lightness, --backdrop)
  *   can be toned to warm paper. Without a style prop the card is stuck at a 100%-saturation spot
  *   that floods the paper theme.
@@ -33,7 +33,7 @@ const glowColorMap = {
   green: { base: 120, spread: 200 },
   red: { base: 0, spread: 200 },
   orange: { base: 30, spread: 200 },
-  // The site accent: #b8353f, hue 356. The hue swings with the pointer's x fraction, so the spread has
+  // The site accent: #cf386d, hue 356. The hue swings with the pointer's x fraction, so the spread has
   // to stay narrow or the rim walks off the red family and turns yellow halfway across the card.
   accent: { base: 356, spread: 16 },
 };
@@ -98,8 +98,8 @@ const GlowCard: React.FC<GlowCardProps> = ({
       "--spread": spread,
       "--radius": "14",
       "--border": "2",
-      "--backdrop": "rgb(242 238 232 / 0.72)",
-      "--backup-border": "rgb(20 17 15 / 0.14)",
+      "--backdrop": "rgb(248 232 190 / 0.72)",
+      "--backup-border": "rgb(61 28 79 / 0.14)",
       "--size": "240",
       // The border glow needs a far larger radius than the background wash. Sharing one size meant the
       // rim - 172px from a pointer at the card's centre - sat outside a 180px gradient and lit at about
