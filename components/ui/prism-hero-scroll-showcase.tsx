@@ -1312,6 +1312,10 @@ export function PrismHeroScrollShowcase({
       // rail while the visitor scrolls through nine prints.
       const wallUp = hasSlot.current && carAlpha > 0.6
       flip++
+      // The wall freezes the frame to save GPU - but it froze whatever frame was already on the canvas,
+      // and a frame painted before the layout settled is the flat clear colour. Scrolling straight into
+      // the credentials beat then showed a plain cream page instead of the painted backdrop, with no
+      // redraw until the visitor left the beat. Half rate keeps the saving and removes the stale frame.
       // The scene still has visible work in the last two beats (portal plane, service screens), and
       // all of it is driven by scroll, not by the clock. When the scroll is idle the picture is the
       // same frame it was, so it is not drawn again: the loop keeps updating the DOM and the beat
@@ -1324,7 +1328,7 @@ export function PrismHeroScrollShowcase({
         Math.abs(pT - pDrawn) > 0.00012 ||
         Math.abs(mxS - mxDrawn) > 0.0008 ||
         Math.abs(myS - myDrawn) > 0.0008
-      const drawFrame = !wallUp && glOn > 0.02 && (first || movedScene || settling)
+      const drawFrame = glOn > 0.02 && (first || movedScene || settling || (wallUp && flip % 2 === 0))
       if (drawFrame) { pDrawn = pT; mxDrawn = mxS; myDrawn = myS }
       if (drawFrame) {
         prism.visible = false

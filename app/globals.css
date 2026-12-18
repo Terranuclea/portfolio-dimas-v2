@@ -1016,7 +1016,7 @@ html.user-cursor #credentials * { cursor: none !important; }
 .psx-hero__tl { z-index: 3;
   /* Clear of the right-edge scroll rail: at the plain gutter the card's right edge sat on the rail and
      clipped its labels. The top also moved down so the block reads centred rather than pinned high. */
-  position: absolute; right: calc(var(--edge) + 7.5rem); left: auto; top: clamp(150px, 24vh, 300px); bottom: auto;
+  position: absolute; right: calc(var(--edge) + 7.5rem); left: auto; top: clamp(168px, 27vh, 330px); bottom: auto;
   width: min(21.5rem, 30vw);
 }
 /* The supplied spotlight card (box.txt) is the copy block's surface now: its own border, its paper
