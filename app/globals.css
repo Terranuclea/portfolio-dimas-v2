@@ -5,15 +5,15 @@
    are the only colours in the build: the story, the gallery and the page all read them, and
    nothing switches them at runtime. */
 @theme {
-  --color-background: #f8e8be;
-  --color-foreground: #3d1c4f;
+  --color-background: #3d1c4f;
+  --color-foreground: #f7d37b;
   --color-primary: #cf386d;
-  --color-primary-foreground: #f8e8be;
-  --color-muted: #f2dca0;
-  --color-muted-foreground: #6f567b;
-  --color-card: #f2dca0;
-  --color-card-foreground: #3d1c4f;
-  --color-border: #dcc182;
+  --color-primary-foreground: #f7d37b;
+  --color-muted: #331843;
+  --color-muted-foreground: #b8966c;
+  --color-card: #331843;
+  --color-card-foreground: #f7d37b;
+  --color-border: #5a3570;
   --color-ring: #cf386d;
   --color-chart-2: #cf386d;
   --font-sans: var(--font-display), "Helvetica Neue", Arial, sans-serif;
@@ -26,20 +26,24 @@
 
 
 :root {
-  --paper: #f8e8be;
-  --paper-2: #f2dca0;
-  --paper-3: #e6c97f;
-  --ink: #3d1c4f;
-  --ink-soft: #5c3f6b;
-  --ink-faint: #6f567b;
+  /* Eggplant dominates: it is the page, the cards and every surface. Butter is the ink (text and
+     hairlines), raspberry stays the one accent. --plate is the certificate paper: an object that
+     keeps its own ink so it does not turn into a dark card. */
+  --paper: #3d1c4f;
+  --paper-2: #331843;
+  --paper-3: #2a1237;
+  --ink: #f7d37b;
+  --ink-soft: #d9bb84;
+  --ink-faint: #b8966c;
   --butter: #f7d37b;
   --raspberry: #cf386d;
   --eggplant: #3d1c4f;
+  --plate: #f8e8be;
   --signal: var(--raspberry);
   --blueprint: var(--raspberry);
   --cool: #e9d9b0;
-  --hair: rgba(61, 28, 79, 0.16);
-  --hair-soft: rgba(61, 28, 79, 0.08);
+  --hair: rgba(247, 211, 123, 0.18);
+  --hair-soft: rgba(247, 211, 123, 0.09);
   --edge: clamp(18px, 4.2vw, 64px);
   --mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
   --display: var(--font-display), "Helvetica Neue", Arial, sans-serif;
@@ -218,8 +222,8 @@ body {
   background: radial-gradient(
     circle var(--hole, 0px) at 50% 50%,
     transparent calc(var(--hole, 0px) - 1.5px),
-    rgba(61, 28, 79, 0.28) calc(var(--hole, 0px) - 1.5px),
-    rgba(61, 28, 79, 0.28) var(--hole, 0px),
+    rgba(247, 211, 123, 0.30) calc(var(--hole, 0px) - 1.5px),
+    rgba(247, 211, 123, 0.30) var(--hole, 0px),
     transparent var(--hole, 0px)
   );
   opacity: 0;
@@ -383,7 +387,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 54px 8px rgba(61, 28, 79, 0.1);
+  box-shadow: inset 0 0 54px 8px rgba(8, 3, 14, 0.45);
 }
 
 .ascii-cap {
@@ -515,7 +519,7 @@ body {
   background: var(--paper);
   border: 1px solid var(--ink);
   padding: 8px 8px 0;
-  box-shadow: 14px 14px 0 rgba(61, 28, 79, 0.07);
+  box-shadow: 14px 14px 0 rgba(8, 3, 14, 0.35);
 }
 .hero-figure .arch {
   position: relative;
@@ -604,7 +608,7 @@ body {
   position: absolute;
   top: 0; right: 0; bottom: 0;
   width: clamp(40px, 6vw, 90px);
-  background: linear-gradient(to right, rgba(242,220,160, 0), var(--paper-2));
+  background: linear-gradient(to right, rgba(51,24,67, 0), var(--paper-2));
   pointer-events: none;
   z-index: 5;
 }
@@ -658,13 +662,13 @@ body {
   pointer-events: none;
 }
 .hang .wires path {
-  stroke: rgba(61, 28, 79, 0.42);
+  stroke: rgba(247, 211, 123, 0.45);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .hang .wires .eyelet {
-  fill: var(--paper);
-  stroke: rgba(61, 28, 79, 0.55);
+  fill: var(--paper-3);
+  stroke: rgba(247, 211, 123, 0.55);
   stroke-width: 0.7;
   vector-effect: non-scaling-stroke;
 }
@@ -680,7 +684,7 @@ body {
   aspect-ratio: 3 / 4;
   padding: 9px;
   background: #2a1436;
-  box-shadow: 0 26px 40px -22px rgba(61,28,79,0.62), 0 8px 14px -10px rgba(61,28,79,0.35);
+  box-shadow: 0 26px 40px -22px rgba(8,3,14,0.75), 0 8px 14px -10px rgba(8,3,14,0.5);
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
 }
 .frame.white { background: #fdf7e6; padding: 12px; }
@@ -690,7 +694,12 @@ body {
 .canvas {
   position: relative;
   height: 100%;
-  background: var(--paper);
+  /* The certificate plate is a paper object, not UI: it carries its own ink so the dark page does
+     not turn the certificate into a dark card. */
+  --ink: #3d1c4f;
+  --ink-soft: #5c3f6b;
+  --ink-faint: #6f567b;
+  background: var(--plate);
   box-shadow: inset 0 0 0 1px rgba(61,28,79,0.18), inset 0 8px 22px rgba(61,28,79,0.07);
   padding: 16px 14px;
   display: flex;
@@ -743,7 +752,7 @@ body {
   position: fixed; inset: 0; z-index: 90;
   display: grid; place-items: center;
   padding: var(--edge);
-  background: rgba(61,28,79,0.42);
+  background: rgba(8,3,14,0.62);
   backdrop-filter: blur(6px);
   animation: fade 0.25s ease;
 }
@@ -838,7 +847,7 @@ body {
   right: 0;
   height: 2px;
   z-index: 70;
-  background: rgba(61, 28, 79, 0.07);
+  background: rgba(247, 211, 123, 0.12);
   pointer-events: none;
 }
 .scroll-prog i {
@@ -1139,7 +1148,7 @@ html.user-cursor #credentials * { cursor: none !important; }
 }
 .ghost-type__hint kbd {
   font: inherit; padding: 2px 5px; border: 1px solid var(--hair); border-bottom-width: 2px;
-  border-radius: 4px; background: rgba(253,246,224, 0.7);
+  border-radius: 4px; background: rgba(247, 211, 123, 0.14);
 }
 @keyframes ghost-sweep { from { background-position: 130% 0; } to { background-position: -10% 0; } }
 @keyframes ghost-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -1156,7 +1165,7 @@ html.user-cursor #credentials * { cursor: none !important; }
   .psx-hero__headline { max-width: 100%; }
   /* No Tab key on a phone: the hint is noise there, tap-to-accept still works. */
   .ghost-type__hint { display: none; }
-  .psx-hero__eyebrow, .ghost-type { text-shadow: 0 0 7px rgba(248,232,190, 0.95), 0 0 14px rgba(248,232,190, 0.8); }
+  .psx-hero__eyebrow, .ghost-type { text-shadow: 0 0 7px rgba(61,28,79, 0.95), 0 0 14px rgba(61,28,79, 0.8); }
   /* Same block on a phone: the two words keep one left edge, the badge in front, and the same box
      ratio as the desktop so both caps match - give the short word the measure and the pair reads as one
      big line and one small one, which is not the composition. */

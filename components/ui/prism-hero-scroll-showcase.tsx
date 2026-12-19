@@ -309,7 +309,7 @@ const CSS = `
 .psx[data-arrive="0"] .psx-header{opacity:0}
 @media (prefers-reduced-motion:reduce){.psx-copy{transition:none}}
 .psx-line{display:block;width:fit-content;background:var(--psx-bg);color:var(--psx-fg);font-weight:800;letter-spacing:-.02em;line-height:1.05;font-size:clamp(24px,4.6vw,64px);padding:.12em .28em .16em;clip-path:inset(0 100% 0 0)}
-.psx-note{margin:18px 0 0;font-family:var(--psx-mono);font-size:12px;line-height:1.6;color:color-mix(in srgb,var(--psx-bg) 72%,transparent);max-width:44ch;opacity:0}
+.psx-note{margin:18px 0 0;font-family:var(--psx-mono);font-size:12px;line-height:1.6;color:color-mix(in srgb,var(--psx-bg) 86%,transparent);max-width:44ch;opacity:0}
 .psx-header{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto auto;align-items:center;height:84px;padding-inline:clamp(18px,3vw,44px);z-index:5;color:var(--psx-fg)}
 /* The guide's navbar (porto_hero.txt): the status note at the left edge, then the links and the pill
    grouped at the right end. The links sit at the right, not centred, because the lanyard leaves the top

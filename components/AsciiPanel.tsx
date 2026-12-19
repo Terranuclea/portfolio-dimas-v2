@@ -14,7 +14,7 @@ type Props = {
  * A plate rendered as a live hex dump: one hex digit per cell, taken from the
  * plate's own luminance. Rendered on a canvas so the character field can
  * flicker like a machine reading the record, and tinted to the page's palette
- * (ink for the mass, blueprint red for the darkest values). The plate is
+ * (raspberry for the mass, butter for the densest values). The plate is
  * fitted whole — nothing is cropped — so the silhouette stays legible.
  */
 export default function AsciiPanel({ src, caption, meta }: Props) {
@@ -30,8 +30,9 @@ export default function AsciiPanel({ src, caption, meta }: Props) {
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ink = [20, 17, 15];
-    const red = [184, 53, 63];
+    // Eggplant page: the mass is raspberry, the densest cells burn to butter.
+    const ink = [207, 56, 109];
+    const red = [247, 211, 123];
 
     let cell = 9;
     let cols = 0;

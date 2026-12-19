@@ -36,7 +36,7 @@ const TECH = {
   letterSpacing: -0.045,
   align: "center" as const,
   accentColor: "#cf386d",
-  color: "#3d1c4f",
+  color: "#f7d37b",
   reveal: "letter" as const,
   reach: 2600,
   // A soft falloff dims the letters far from the pointer: over a two-word name that reads as a
@@ -187,7 +187,7 @@ export default function HeroLayer() {
           box, so the short word gets the box width that produces the long word's cap (45.6% of the
           measure, the ratio of their ink widths). */}
       <div className="psx-hero__br">
-        <TechText {...TECH} invert lineStyle="solid" strokeWidth={2.4} align="right" color="#3d1c4f" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
+        <TechText {...TECH} invert lineStyle="solid" strokeWidth={2.4} align="right" color="#f7d37b" labels={false} text="SYAILENDRA" fontSize={460} intro="metrics" introDuration={1.7} />
       </div>
     </>
   );
